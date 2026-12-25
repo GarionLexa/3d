@@ -280,7 +280,7 @@
     const status = document.getElementById('multi-search-status');
     const grid = document.getElementById('multi-search-grid');
     if (box) box.classList.remove('hidden');
-    if (status) status.textContent = `🌍 Переводим «${q}» и ищем в GitHub / Khronos / NASA / Wikimedia...`;
+    if (status) status.textContent = `🌍 Ищем «${q}» в локальном офлайн-наборе и базах (Khronos / NASA / GitHub / Wikimedia)...`;
     if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;font-size:11px;color:var(--muted);">Загружаем каталоги 3D-моделей...</div>';
 
     const data = await window.SEARCH_HUB.searchAllDatabases(q);

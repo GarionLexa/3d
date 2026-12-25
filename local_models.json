@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "note": "Локальные GLB-модели (CC0 / CC-BY). Лежат в репозитории, работают без VPN и офлайн после первого открытия.",
+  "models": [
+    {
+      "file": "models/robot-expressive.glb",
+      "name": "Робот-помощник",
+      "en": "robot bot droid character expressive android ai mascot робот",
+      "category": "Персонажи",
+      "source": "Офлайн-набор",
+      "credit": "Tomás Laulhé / Don McCurdy, CC0 1.0"
+    },
+    {
+      "file": "models/fox.glb",
+      "name": "Лиса",
+      "en": "fox red animal forest wild лиса лисица",
+      "category": "Животные",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/fox.jpg",
+      "credit": "PixelMannen, tomkranis, AsoboStudio, CC0 / CC-BY 4.0"
+    },
+    {
+      "file": "models/milk-truck.glb",
+      "name": "Грузовик-молоковоз",
+      "en": "truck van milk delivery lorry car vehicle cargo грузовик фургон",
+      "category": "Транспорт",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/milk-truck.jpg",
+      "credit": "Cesium, CC-BY 4.0"
+    },
+    {
+      "file": "models/cesium-man.glb",
+      "name": "Человек (персонаж)",
+      "en": "man human person character guy walking boy человек персонаж",
+      "category": "Персонажи",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/cesium-man.jpg",
+      "credit": "Cesium, CC-BY 4.0"
+    },
+    {
+      "file": "models/sunglasses.glb",
+      "name": "Солнцезащитные очки",
+      "en": "sunglasses glasses eyewear accessory shades очки",
+      "category": "Аксессуары",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/sunglasses.jpg",
+      "credit": "Darmstadt Graphics Group / Eric Chadwick, CC-BY 4.0"
+    },
+    {
+      "file": "models/vase-flowers.glb",
+      "name": "Ваза с цветами",
+      "en": "vase flowers bouquet glass interior decor ваза цветы",
+      "category": "Интерьер",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/vase-flowers.jpg",
+      "credit": "Eric Chadwick, Rico Cilliers, CC0 1.0"
+    },
+    {
+      "file": "models/sheen-chair.glb",
+      "name": "Кресло (мебель)",
+      "en": "chair armchair seat furniture interior sofa кресло стул мебель",
+      "category": "Интерьер",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/sheen-chair.jpg",
+      "credit": "Wayfair / Eric Chadwick, CC0 1.0"
+    },
+    {
+      "file": "models/toy-car.glb",
+      "name": "Игрушечная машинка",
+      "en": "toy car automobile vehicle race sports supercar auto машинка авто игрушка",
+      "category": "Транспорт",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/toy-car.jpg",
+      "credit": "Guido Odendahl, Eric Chadwick, CC0 1.0"
+    },
+    {
+      "file": "models/flower.glb",
+      "name": "Цветок",
+      "en": "flower plant nature blossom цветок растение",
+      "category": "Природа",
+      "source": "Офлайн-набор",
+      "credit": "Kenney / Don McCurdy, CC0 1.0"
+    },
+    {
+      "file": "models/head-scan.glb",
+      "name": "Скульптура головы",
+      "en": "head face bust sculpture human scan statue голова скульптура бюст",
+      "category": "Скульптуры",
+      "source": "Офлайн-набор",
+      "credit": "Lee Perry-Smith, CC-BY 3.0"
+    },
+    {
+      "file": "models/lantern.glb",
+      "name": "Уличный фонарь (PBR)",
+      "en": "lantern lamp street light post outdoor фонарь лампа светильник",
+      "category": "Интерьер",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/lantern.jpg",
+      "credit": "Microsoft / sbtron, Frank Galligan, CC0 1.0"
+    },
+    {
+      "file": "models/water-bottle.glb",
+      "name": "Бутылка для воды (PBR)",
+      "en": "water bottle flask drink reusable бутылка вода",
+      "category": "Посуда",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/water-bottle.jpg",
+      "credit": "Microsoft, CC0 1.0"
+    },
+    {
+      "file": "models/chronograph-watch.glb",
+      "name": "Хронограф (наручные часы)",
+      "en": "watch chronograph wristwatch clock luxury часы хронограф наручные",
+      "category": "Аксессуары",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/chronograph-watch.jpg",
+      "credit": "Darmstadt Graphics Group GmbH / Eric Chadwick, CC-BY 4.0"
+    }
+  ]
+}

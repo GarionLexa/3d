@@ -1,18 +1,35 @@
 {
-  "name": "3D Баловство • От игрушки до фуры",
+  "name": "3D Баловство — от игрушки до фуры",
   "short_name": "3D Баловство",
+  "description": "3D-студия в браузере: фото→3D, текст→3D, рисунок→3D, готовые модели и экспорт .GLB/.STL/.OBJ. Работает офлайн на ПК и Android, без VPN.",
+  "lang": "ru",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#06080f",
   "theme_color": "#06080f",
+  "categories": ["graphics", "productivity", "entertainment"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231d4ed8'/%3E%3Crect x='24' y='74' width='86' height='54' rx='10' fill='%23f8fafc'/%3E%3Crect x='114' y='88' width='48' height='40' rx='8' fill='%2338bdf8'/%3E%3Crect x='134' y='95' width='22' height='16' rx='3' fill='%230f172a'/%3E%3Ccircle cx='50' cy='134' r='14' fill='%230f172a' stroke='%23cbd5e1' stroke-width='5'/%3E%3Ccircle cx='90' cy='134' r='14' fill='%230f172a' stroke='%23cbd5e1' stroke-width='5'/%3E%3Ccircle cx='144' cy='134' r='14' fill='%230f172a' stroke='%23cbd5e1' stroke-width='5'/%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

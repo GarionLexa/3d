@@ -38,25 +38,73 @@
     'обезьяна': 'monkey', 'паук': 'spider', 'бабочка': 'butterfly', 'жук': 'bug', 'комар': 'mosquito',
     'круг': 'sphere', 'шар': 'sphere', 'мяч': 'ball', 'куб': 'cube', 'квадрат': 'box',
     'треугольник': 'pyramid', 'пирамида': 'pyramid', 'конус': 'cone', 'цилиндр': 'cylinder',
-    'игрушка': 'toy', 'шахматы': 'chess', 'кость': 'dice', 'сундук': 'chest', 'бочка': 'barrel'
+    'игрушка': 'toy', 'шахматы': 'chess', 'кость': 'dice', 'сундук': 'chest', 'бочка': 'barrel',
+    'шаттл': 'shuttle', 'челнок': 'shuttle', 'телескоп': 'telescope', 'обсерватория': 'observatory',
+    'перчатка': 'glove', 'пояс': 'belt', 'сумка': 'bag', 'рюкзак': 'backpack', 'чемодан': 'suitcase',
+    'книга': 'book', 'глобус': 'globe', 'карта': 'map', 'компас': 'compass', 'бинокль': 'binoculars',
+    'фонарик': 'flashlight', 'свеча': 'candle', 'подсвечник': 'candlestick', 'камин': 'fireplace',
+    'избушка': 'house', 'хижина': 'hut', 'дворец': 'palace', 'храм': 'temple', 'церковь': 'church',
+    'маяк': 'lighthouse', 'фонтан': 'fountain', 'статуя': 'statue', 'памятник': 'monument',
+    'скамейка': 'bench', 'качели': 'swing', 'карусель': 'carousel', 'палатка': 'tent', 'костёр': 'campfire',
+    'скрипка': 'violin', 'труба': 'trumpet', 'флейта': 'flute',
+    'кастрюля': 'pot', 'сковорода': 'pan'
   };
 
-  // Встроенный каталог проверенных прямых .GLB моделей из официального репозитория Three.js (GitHub)
+  // Запасной встроенный список на случай, если local_models.json ещё не загрузился
+  const LOCAL_MODELS_FALLBACK = [
+    { file: 'models/robot-expressive.glb', name: 'Робот-помощник', en: 'robot bot droid character expressive android ai робот', category: 'Персонажи', credit: 'Tomás Laulhé / Don McCurdy, CC0' },
+    { file: 'models/fox.glb', name: 'Лиса', en: 'fox red animal forest wild лиса лисица', category: 'Животные', thumb: 'models/thumbs/fox.jpg', credit: 'PixelMannen, tomkranis, CC0/CC-BY 4.0' },
+    { file: 'models/milk-truck.glb', name: 'Грузовик-молоковоз', en: 'truck van milk delivery lorry cargo грузовик фургон', category: 'Транспорт', thumb: 'models/thumbs/milk-truck.jpg', credit: 'Cesium, CC-BY 4.0' },
+    { file: 'models/cesium-man.glb', name: 'Человек (персонаж)', en: 'man human person character guy walking человек персонаж', category: 'Персонажи', thumb: 'models/thumbs/cesium-man.jpg', credit: 'Cesium, CC-BY 4.0' },
+    { file: 'models/sunglasses.glb', name: 'Солнцезащитные очки', en: 'sunglasses glasses eyewear accessory shades очки', category: 'Аксессуары', thumb: 'models/thumbs/sunglasses.jpg', credit: 'Eric Chadwick, CC-BY 4.0' },
+    { file: 'models/vase-flowers.glb', name: 'Ваза с цветами', en: 'vase flowers bouquet glass interior decor ваза цветы', category: 'Интерьер', thumb: 'models/thumbs/vase-flowers.jpg', credit: 'Eric Chadwick, Rico Cilliers, CC0' },
+    { file: 'models/sheen-chair.glb', name: 'Кресло (мебель)', en: 'chair armchair seat furniture interior кресло стул мебель', category: 'Интерьер', thumb: 'models/thumbs/sheen-chair.jpg', credit: 'Wayfair / Eric Chadwick, CC0' },
+    { file: 'models/toy-car.glb', name: 'Игрушечная машинка', en: 'toy car automobile vehicle race sports auto машинка авто игрушка', category: 'Транспорт', thumb: 'models/thumbs/toy-car.jpg', credit: 'Guido Odendahl, Eric Chadwick, CC0' },
+    { file: 'models/flower.glb', name: 'Цветок', en: 'flower plant nature blossom цветок растение', category: 'Природа', credit: 'Kenney, CC0' },
+    { file: 'models/head-scan.glb', name: 'Скульптура головы', en: 'head face bust sculpture human scan statue голова скульптура бюст', category: 'Скульптуры', credit: 'Lee Perry-Smith, CC-BY 3.0' },
+    { file: 'models/lantern.glb', name: 'Уличный фонарь (PBR)', en: 'lantern lamp street light post outdoor фонарь лампа светильник', category: 'Интерьер', thumb: 'models/thumbs/lantern.jpg', credit: 'Microsoft / sbtron, Frank Galligan, CC0' },
+    { file: 'models/water-bottle.glb', name: 'Бутылка для воды (PBR)', en: 'water bottle flask drink reusable бутылка вода', category: 'Посуда', thumb: 'models/thumbs/water-bottle.jpg', credit: 'Microsoft, CC0' },
+    { file: 'models/chronograph-watch.glb', name: 'Хронограф (наручные часы)', en: 'watch chronograph wristwatch clock luxury часы хронограф наручные', category: 'Аксессуары', thumb: 'models/thumbs/chronograph-watch.jpg', credit: 'Darmstadt Graphics Group GmbH / Eric Chadwick, CC-BY 4.0' }
+  ];
+
+  // Резервный список NASA 3D Resources (файлы раздаются через jsDelivr, доступный в РФ)
+  const NASA_CURATED_GLB = [
+    { name: 'Лунный модуль Apollo', en: 'apollo lunar module lander moon лунный модуль apollo', path: '3D Models/Apollo Lunar Module/Apollo Lunar Module.glb' },
+    { name: 'Телескоп Хаббл', en: 'hubble space telescope observatory телескоп хаббл hubble', path: '3D Models/Hubble Space Telescope (A)/Hubble Space Telescope (A).glb' },
+    { name: 'МКС (космическая станция)', en: 'international space station iss station orbit мкс станция iss', path: '3D Models/International Space Station (ISS) (B)/International Space Station (ISS) (B).glb' },
+    { name: 'Марсоход Perseverance', en: 'mars 2020 perseverance rover mars rover марсоход ровер марс perseverance', path: '3D Models/Mars 2020 Perseverance Rover/Mars 2020 Perseverance Rover.glb' },
+    { name: 'Космонавт (скафандр)', en: 'astronaut spacesuit suit space космонавт астронавт скафандр astronaut', path: '3D Models/Astronaut/Astronaut.glb' },
+    { name: 'Шаттл Space Shuttle', en: 'space shuttle orbiter rocket шаттл челнок shuttle', path: '3D Models/Space Shuttle (A)/Space Shuttle (A).glb' },
+    { name: 'Зонд Voyager', en: 'voyager probe spacecraft space зонд вояджер voyager', path: '3D Models/Voyager Probe (A)/Voyager Probe (A).glb' },
+    { name: 'Ракета Saturn V', en: 'saturn v rocket launch space ракета сатурн saturn rocket', path: '3D Models/Saturn V/Saturn V.glb' },
+    { name: 'Телескоп James Webb (JWST)', en: 'james webb space telescope jwst observatory телескоп джеймс уэбб webb jwst', path: '3D Models/James Webb Space Telescope (B)/James Webb Space Telescope (B).glb' },
+    { name: 'Вертолёт Ingenuity (Марс)', en: 'ingenuity mars helicopter drone вертолёт дрон марс ingenuity helicopter', path: '3D Models/Ingenuity Mars Helicopter/Ingenuity Mars Helicopter.glb' },
+    { name: 'Спутник Mars Global Surveyor', en: 'mars global surveyor satellite orbiter спутник марс surveyor satellite', path: '3D Models/Mars Global Surveyor/Mars Global Surveyor.glb' },
+    { name: 'Перчатка астронавта', en: 'astronaut glove spacesuit spacesuit перчатка астронавт glove', path: '3D Models/Astronaut Glove/Astronaut Glove.glb' }
+  ].map(m => ({
+    name: m.name,
+    en: `${m.en} space nasa`,
+    url: 'https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/' + m.path.split('/').map(encodeURIComponent).join('/'),
+    thumb: '',
+    format: 'glb',
+    source: 'NASA 3D'
+  }));
+
+  // Резервные модели из официального репозитория Three.js (если есть интернет;
+  // автоматически пробуем зеркало jsDelivr, если raw.githubusercontent недоступен)
   const THREE_CURATED_GLB = [
-    { name: 'Феррари (Спорткар)', en: 'ferrari car supercar sport', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/ferrari.glb', source: 'GitHub 3D' },
-    { name: 'Робот-помощник', en: 'robot expressive bot character', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/RobotExpressive/RobotExpressive.glb', source: 'GitHub 3D' },
+    { name: 'Феррари (Спорткар)', en: 'ferrari car supercar sport auto', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/ferrari.glb', source: 'GitHub 3D' },
     { name: 'Попугай 3D', en: 'parrot bird animal fly', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Parrot.glb', source: 'GitHub 3D' },
     { name: 'Фламинго 3D', en: 'flamingo bird pink animal', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Flamingo.glb', source: 'GitHub 3D' },
     { name: 'Аист 3D', en: 'stork bird white animal', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Stork.glb', source: 'GitHub 3D' },
     { name: 'Лошадь 3D', en: 'horse animal gallop', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Horse.glb', source: 'GitHub 3D' },
-    { name: 'Солдат 3D', en: 'soldier human character', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Soldier.glb', source: 'GitHub 3D' },
-    { name: 'Ионный двигатель (Космос)', en: 'engine space sci-fi thruster turbine', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/PrimaryIonDrive.glb', source: 'GitHub 3D' },
-    { name: 'Скульптура головы', en: 'head face bust human', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/LeePerrySmith/LeePerrySmith.glb', source: 'GitHub 3D' },
-    { name: 'Цветок 3D', en: 'flower plant nature', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Flower/Flower.glb', source: 'GitHub 3D' }
+    { name: 'Солдат 3D', en: 'soldier human character military', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/Soldier.glb', source: 'GitHub 3D' },
+    { name: 'Ионный двигатель (Космос)', en: 'engine space sci-fi thruster turbine', url: 'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/models/gltf/PrimaryIonDrive.glb', source: 'GitHub 3D' }
   ];
 
   let khronosCache = null;
   let nasaCache = null;
+  let localCatalogCache = null;
 
   async function fetchWithTimeout(url, ms = 7500) {
     const ctrl = new AbortController();
@@ -69,6 +117,72 @@
       clearTimeout(t);
       throw e;
     }
+  }
+
+  // Зеркала для raw.githubusercontent.com: сначала jsDelivr (работает в РФ), затем оригинал
+  function mirrorCandidates(url) {
+    if (!url.startsWith('https://raw.githubusercontent.com/')) return [url];
+    const rest = url.slice('https://raw.githubusercontent.com/'.length);
+    const parts = rest.split('/');
+    if (parts.length < 4) return [url];
+    const [user, repo, ref, ...pathParts] = parts;
+    const mirror = `https://cdn.jsdelivr.net/gh/${user}/${repo}@${ref}/${pathParts.join('/')}`;
+    return [mirror, url];
+  }
+
+  async function fetchWithFallback(url, timeoutMs = 20000, responseType = 'arrayBuffer') {
+    let lastErr;
+    for (const candidate of mirrorCandidates(url)) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const resp = await fetch(candidate, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!resp.ok) { lastErr = new Error(`HTTP ${resp.status}`); continue; }
+        if (responseType === 'json') return await resp.json();
+        if (responseType === 'text') return await resp.text();
+        return await resp.arrayBuffer();
+      } catch (e) {
+        clearTimeout(t);
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Нет связи');
+  }
+
+  function mapLocalModels(models) {
+    return (Array.isArray(models) ? models : []).filter(m => m && m.file).map(m => ({
+      name: m.name || m.file,
+      en: `${m.name || ''} ${m.en || ''} ${m.category || ''}`.toLowerCase(),
+      category: m.category || '',
+      url: './' + String(m.file).replace(/^\.?\//, ''),
+      thumb: m.thumb ? './' + String(m.thumb).replace(/^\.?\//, '') : '',
+      format: 'glb',
+      source: m.source || 'Офлайн-набор',
+      local: true,
+      credit: m.credit || ''
+    }));
+  }
+
+  let localCatalogInflight = null;
+  async function loadLocalCatalog() {
+    if (localCatalogCache) return localCatalogCache;
+    if (localCatalogInflight) return localCatalogInflight;
+    localCatalogInflight = (async () => {
+      try {
+        const r = await fetchWithTimeout('./local_models.json', 6000);
+        if (r.ok) {
+          const data = await r.json();
+          if (Array.isArray(data.models) && data.models.length) {
+            localCatalogCache = mapLocalModels(data.models);
+            return localCatalogCache;
+          }
+        }
+      } catch (e) {}
+      localCatalogCache = mapLocalModels(LOCAL_MODELS_FALLBACK);
+      return localCatalogCache;
+    })();
+    try { return await localCatalogInflight; } finally { localCatalogInflight = null; }
   }
 
   // Перевод запроса с русского на английский (Словарь -> MyMemory API)
@@ -94,8 +208,9 @@
     if (dictHits.length > 0) return [...new Set(dictHits)].join(' ');
 
     // 2. Бесплатный онлайн-переводчик MyMemory (без ключа, CORS открыт)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return clean;
     try {
-      const resp = await fetchWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=ru|en`, 4000);
+      const resp = await fetchWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=ru|en`, 2500);
       if (resp.ok) {
         const data = await resp.json();
         const tr = (data?.responseData?.translatedText || '').trim().toLowerCase();
@@ -113,9 +228,8 @@
       if (saved && Date.now() - saved.ts < 86400000 * 3) { khronosCache = saved.list; return khronosCache; }
     } catch (e) {}
     try {
-      const r = await fetchWithTimeout('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json', 7000);
-      if (!r.ok) return [];
-      const arr = await r.json();
+      const arr = await fetchWithFallback('https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/model-index.json', 5500, 'json');
+      if (!Array.isArray(arr)) return [];
       const list = [];
       arr.forEach(m => {
         const glbName = m?.variants?.['glTF-Binary'];
@@ -143,9 +257,14 @@
       const saved = JSON.parse(localStorage.getItem('nasa_idx_v1') || 'null');
       if (saved && Date.now() - saved.ts < 86400000 * 5) { nasaCache = saved.list; return nasaCache; }
     } catch (e) {}
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      nasaCache = NASA_CURATED_GLB;
+      return nasaCache;
+    }
     try {
-      const r = await fetchWithTimeout('https://api.github.com/repos/nasa/NASA-3D-Resources/git/trees/master?recursive=1', 7500);
-      if (!r.ok) return [];
+      // api.github.com в РФ часто недоступен — короткий таймаут и резервный список NASA
+      const r = await fetchWithTimeout('https://api.github.com/repos/nasa/NASA-3D-Resources/git/trees/master?recursive=1', 4000);
+      if (!r.ok) { nasaCache = NASA_CURATED_GLB; return nasaCache; }
       const data = await r.json();
       const list = (data.tree || [])
         .filter(f => f.type === 'blob' && /\.glb$/i.test(f.path) && (!f.size || f.size < 16 * 1024 * 1024))
@@ -161,10 +280,11 @@
             source: 'NASA 3D'
           };
         });
+      if (!list.length) { nasaCache = NASA_CURATED_GLB; return nasaCache; }
       nasaCache = list;
       try { localStorage.setItem('nasa_idx_v1', JSON.stringify({ ts: Date.now(), list })); } catch (e) {}
       return list;
-    } catch (e) { return []; }
+    } catch (e) { nasaCache = NASA_CURATED_GLB; return nasaCache; }
   }
 
   // База 3: Wikimedia Commons (тысячи бесплатных .STL файлов с превью!)
@@ -173,7 +293,7 @@
     try {
       const q = `${enQuery} .stl`;
       const api = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=10&prop=imageinfo&iiprop=url|size&iiurlwidth=220&format=json&origin=*`;
-      const r = await fetchWithTimeout(api, 6500);
+      const r = await fetchWithTimeout(api, 5000);
       if (!r.ok) return [];
       const data = await r.json();
       const pages = Object.values(data?.query?.pages || {});
@@ -233,18 +353,26 @@
       }
     }
 
-    // 2. Поиск по встроенному каталогу GitHub Three.js GLB
-    THREE_CURATED_GLB.forEach((m, i) => {
-      const sc = matchScore(`${m.name} ${m.en}`, tokens);
-      if (sc > 0) results.push({ ...m, id: 't3_' + i, format: 'glb', score: sc + 10 });
-    });
-
-    // 3. Параллельный поиск по Khronos, NASA и Wikimedia STL
-    const [khrRes, nasaRes, wikiRes] = await Promise.allSettled([
+    // 2. Локальный офлайн-набор /models (CC0/CC-BY) — работает без VPN
+    const [localRes, khrRes, nasaRes, wikiRes] = await Promise.allSettled([
+      loadLocalCatalog(),
       loadKhronosIndex(),
       loadNasaIndex(),
       searchWikimediaSTL(enQuery)
     ]);
+
+    if (localRes.status === 'fulfilled') {
+      localRes.value.forEach((m, i) => {
+        const sc = matchScore(`${m.name} ${m.en} ${m.category}`, tokens);
+        if (sc > 0) results.push({ ...m, id: 'pack_' + i, score: sc + 30 });
+      });
+    }
+
+    // 3. Резервный каталог Three.js GLB (с зеркалом jsDelivr)
+    THREE_CURATED_GLB.forEach((m, i) => {
+      const sc = matchScore(`${m.name} ${m.en}`, tokens);
+      if (sc > 0) results.push({ ...m, id: 't3_' + i, format: 'glb', score: sc + 10 });
+    });
 
     if (khrRes.status === 'fulfilled') {
       khrRes.value.forEach((m, i) => {
@@ -265,7 +393,7 @@
     }
 
     results.sort((a, b) => (b.score || 0) - (a.score || 0));
-    return { translated: enQuery, items: results.slice(0, 18) };
+    return { translated: enQuery, items: results.slice(0, 24) };
   }
     // Загрузка выбранной модели (.GLB / .STL / Blueprint) прямо на сцену
   async function loadSearchItem(item) {
@@ -287,9 +415,8 @@
     setLoadingUI(true, `Загрузка из ${item.source}`, `Скачиваем 3D-файл «${item.name}»...`, 42);
 
     try {
-      const resp = await fetchWithTimeout(item.url, 22000);
-      if (!resp.ok) throw new Error(`Сервер вернул код ${resp.status}`);
-      const buf = await resp.arrayBuffer();
+      const buf = await fetchWithFallback(item.url, 22000);
+      if (!buf || buf.byteLength === 0) throw new Error('Пустой файл модели');
       setLoadingUI(true, 'Сборка 3D-сцены', 'Обрабатываем геометрию и материалы...', 78);
 
       if (item.format === 'stl') {
@@ -322,32 +449,27 @@
             let idx = 0;
             gltf.scene.traverse(obj => {
               if (!obj.isMesh || !obj.geometry?.attributes?.position) return;
-              const geo = obj.geometry.clone();
-              geo.applyMatrix4(obj.matrixWorld);
-              const pos = new Float32Array(geo.attributes.position.array);
-              const norm = geo.attributes.normal ? new Float32Array(geo.attributes.normal.array) : null;
-              const col = geo.attributes.color ? new Float32Array(geo.attributes.color.array) : null;
-              const ind = geo.index ? new Uint32Array(geo.index.array) : null;
-              const geoId = `ext_glb_${Date.now()}_${idx++}`;
-              SCANNED_MESH_STORE[geoId] = { positions: pos, normals: norm, colors: col, indices: ind };
               const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-              const hex = mat?.color ? '#' + mat.color.getHexString() : '#cbd5e1';
+              const record = buildScannedMeshRecord(obj.geometry, mat, obj.matrixWorld);
+              if (!record) return;
+              const geoId = `ext_glb_${Date.now()}_${idx++}`;
+              SCANNED_MESH_STORE[geoId] = record;
               parts.push({
                 name: obj.name || `Деталь ${idx}`, type: 'scannedMesh', scannedGeoId: geoId,
                 position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 },
-                color: hex, materialTexture: 'smooth',
-                roughness: typeof mat?.roughness === 'number' ? mat.roughness : 0.38,
-                metalness: typeof mat?.metalness === 'number' ? mat.metalness : 0.25,
-                opacity: typeof mat?.opacity === 'number' ? mat.opacity : 1.0,
+                color: record.material?.colorHex || '#cbd5e1', materialTexture: 'smooth',
+                roughness: typeof record.material?.roughness === 'number' ? record.material.roughness : 0.38,
+                metalness: typeof record.material?.metalness === 'number' ? record.material.metalness : 0.25,
+                opacity: typeof record.material?.opacity === 'number' ? record.material.opacity : 1.0,
                 animationRole: 'static'
               });
-              geo.dispose();
             });
             if (!parts.length) return reject(new Error('В .GLB нет геометрии'));
+            const textured = parts.some(p => SCANNED_MESH_STORE[p.scannedGeoId]?.hasTexture);
             const bp = {
               objectName: item.name,
               category: item.source,
-              analysisNotes: `Загружено напрямую из ${item.source} (${parts.length} дет.).`,
+              analysisNotes: `Загружено напрямую из ${item.source} (${parts.length} дет.${textured ? ', с текстурами' : ''}).`,
               animationStyle: 'turntable',
               recommendedLighting: 'studio',
               parts
@@ -373,9 +495,12 @@
     if (!containerEl) return;
     containerEl.innerHTML = '';
     if (statusEl) {
-      statusEl.textContent = data.translated && data.translated !== rawQuery.toLowerCase()
-        ? `🌍 Запрос: «${rawQuery}» → «${data.translated}» • Найдено: ${data.items.length}`
-        : `🔍 Найдено в базах: ${data.items.length}`;
+      if (data.translated && data.translated !== rawQuery.toLowerCase()) {
+        statusEl.textContent = `🌍 Запрос: «${rawQuery}» → «${data.translated}» • Найдено: ${data.items.length} (локальный набор — без VPN)`;
+      } else {
+        const localCount = data.items.filter(i => i.local || i.format === 'blueprint').length;
+        statusEl.textContent = `🔍 Найдено: ${data.items.length}${localCount ? ` • офлайн-моделей: ${localCount}` : ''}`;
+      }
     }
 
     if (!data.items.length) {
@@ -390,7 +515,7 @@
       card.onclick = () => loadSearchItem(item);
       const previewHtml = item.thumb
         ? `<img src="${item.thumb}" alt="" loading="lazy" onerror="this.style.display='none'" />`
-        : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#0f172a,#1e1b4b);">${item.format === 'stl' ? '🖨️' : item.source.includes('NASA') ? '🚀' : '🧊'}</div>`;
+        : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#0f172a,#1e1b4b);">${item.format === 'stl' ? '🖨️' : item.source.includes('NASA') ? '🚀' : item.local ? '📦' : '🧊'}</div>`;
       card.innerHTML = `
         <div class="lib-thumb">
           ${previewHtml}
@@ -398,7 +523,7 @@
         </div>
         <div class="lib-info">
           <p class="lib-name">${item.name}</p>
-          <p class="lib-sub">Формат: .${(item.format || '3d').toUpperCase()}</p>
+          <p class="lib-sub">Формат: .${(item.format || '3d').toUpperCase()}${item.local ? ' • без VPN' : ''}</p>
         </div>`;
       containerEl.appendChild(card);
     });

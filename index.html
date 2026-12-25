@@ -2214,9 +2214,9 @@
       if (!EXTERNAL_MODELS_DB.length) return null;
       const t = (promptText || '').toLowerCase();
       for (const item of EXTERNAL_MODELS_DB) {
-        if (Array.isArray(item.keywords) && item.keywords.some(k => t.includes(k.toLowerCase()))) {
-          return JSON.parse(JSON.stringify(item.blueprint));
-        }
+        if (!Array.isArray(item.keywords) || !item.keywords.some(k => t.includes(String(k).toLowerCase()))) continue;
+        if (Array.isArray(item.exclude) && item.exclude.some(k => t.includes(String(k).toLowerCase()))) continue;
+        return JSON.parse(JSON.stringify(item.blueprint));
       }
       return null;
     }
@@ -2786,10 +2786,12 @@
             const store = SCANNED_MESH_STORE[part.scannedGeoId];
             if (store) {
               const geo = new THREE.BufferGeometry();
-              geo.setAttribute('position', new THREE.BufferAttribute(store.positions.slice(), 3));
-              if (store.normals) geo.setAttribute('normal', new THREE.BufferAttribute(store.normals.slice(), 3));
-              if (store.colors) geo.setAttribute('color', new THREE.BufferAttribute(store.colors.slice(), 3));
-              if (store.indices) geo.setIndex(new THREE.BufferAttribute(store.indices.slice(), 1));
+              geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(store.positions), 3));
+              if (store.normals) geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(store.normals), 3));
+              if (store.colors) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(store.colors), 3));
+              if (store.uvs) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(store.uvs), 2));
+              if (store.uvs2) geo.setAttribute('uv2', new THREE.BufferAttribute(new Float32Array(store.uvs2), 2));
+              if (store.indices) geo.setIndex(new THREE.BufferAttribute(new Uint32Array(store.indices), 1));
               if (!store.normals) geo.computeVertexNormals();
               return geo;
             }
@@ -2900,29 +2902,81 @@
 
       blueprint.parts.forEach((part, index) => {
         const geometry = buildGeometryForPart(part);
+        const meshStore = part.type === 'scannedMesh' ? SCANNED_MESH_STORE[part.scannedGeoId] : null;
+        const storeMaps = meshStore?.maps || {};
+        const storeMat = meshStore?.material || null;
+        const hasTextures = Boolean(meshStore?.hasTexture);
         const safeColor = /^#[0-9A-Fa-f]{6}$/.test(part.color) ? part.color : '#94a3b8';
-        const opacity = clampNum(part.opacity, 0.12, 1.0, 1.0);
-        const isTransparent = opacity < 0.99;
+        const storeTransmission = clampNum(storeMat?.transmission ?? 0, 0, 1, 0);
+        const simulateTransmission = Boolean(storeMat?.isPhysical && storeTransmission > 0.05);
+        const sourceOpacity = clampNum(part.opacity ?? storeMat?.opacity, 0.12, 1.0, 1.0);
+        const opacity = simulateTransmission ? Math.min(sourceOpacity, Math.max(0.12, 1 - storeTransmission * 0.72)) : sourceOpacity;
+        const isTransparent = opacity < 0.99 || Boolean(storeMat?.transparent) || simulateTransmission;
         const texType = part.materialTexture || 'smooth';
         const hasVertexColors = Boolean(geometry.attributes.color);
+        const physicalNeeded = Boolean(storeMat && storeMat.isPhysical && (
+          (storeMat.clearcoat || 0) > 0.001 || (storeMat.transmission || 0) > 0.001 ||
+          (storeMat.sheenLinear && (storeMat.sheenLinear[0] + storeMat.sheenLinear[1] + storeMat.sheenLinear[2] > 0.001)) ||
+          storeMaps.clearcoatMap || storeMaps.clearcoatRoughnessMap || storeMaps.clearcoatNormalMap || storeMaps.transmissionMap
+        ));
 
-        const matParams = {
-          color: new THREE.Color(safeColor),
-          vertexColors: hasVertexColors,
-          roughness: clampNum(part.roughness, 0.04, 1.0, 0.42),
-          metalness: clampNum(part.metalness, 0.0, 1.0, 0.18),
-          transparent: isTransparent, opacity,
-          bumpMap: getProceduralBumpTexture(texType),
-          bumpScale: getBumpScaleForTexture(texType),
-          envMapIntensity: 1.15,
-          side: (part.type === 'lathe' || part.type === 'dome' || part.type === 'scannedMesh') ? THREE.DoubleSide : THREE.FrontSide
-        };
-        if (part.emissive && /^#[0-9A-Fa-f]{6}$/.test(part.emissive)) {
-          matParams.emissive = new THREE.Color(part.emissive);
-          matParams.emissiveIntensity = clampNum(part.emissiveIntensity, 0, 3, 0.85);
+        const colorObj = new THREE.Color(safeColor);
+        if (storeMat?.colorLinear && storeMat.colorHex && safeColor.toLowerCase() === storeMat.colorHex.toLowerCase()) {
+          colorObj.fromArray(storeMat.colorLinear);
         }
 
-        const material = new THREE.MeshStandardMaterial(matParams);
+        let roughnessVal = clampNum(part.roughness ?? storeMat?.roughness, 0.04, 1.0, 0.42);
+        let metalnessVal = clampNum(part.metalness ?? storeMat?.metalness, 0.0, 1.0, 0.18);
+        if (simulateTransmission) { roughnessVal = Math.min(roughnessVal, 0.16); metalnessVal = Math.min(metalnessVal, 0.1); }
+
+        const matParams = {
+          color: colorObj,
+          vertexColors: hasVertexColors,
+          roughness: roughnessVal,
+          metalness: metalnessVal,
+          transparent: isTransparent, opacity,
+          bumpMap: hasTextures ? null : getProceduralBumpTexture(texType),
+          bumpScale: hasTextures ? 0 : getBumpScaleForTexture(texType),
+          envMapIntensity: storeMat?.envMapIntensity ?? 1.15,
+          side: simulateTransmission ? THREE.DoubleSide : (storeMat?.side !== undefined ? storeMat.side
+            : (part.type === 'lathe' || part.type === 'dome' || part.type === 'scannedMesh') ? THREE.DoubleSide : THREE.FrontSide)
+        };
+        const baseTextureSlots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap'];
+        const physicalTextureSlots = ['transmissionMap', 'clearcoatMap', 'clearcoatRoughnessMap', 'clearcoatNormalMap'];
+        baseTextureSlots.concat(physicalNeeded ? physicalTextureSlots : []).forEach(slot => {
+          if (storeMaps[slot]) {
+            matParams[slot] = storeMaps[slot];
+            if (renderer?.capabilities?.getMaxAnisotropy) {
+              try { storeMaps[slot].anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (e) {}
+            }
+          }
+        });
+        if (storeMat?.normalScale) matParams.normalScale = new THREE.Vector2(storeMat.normalScale[0], storeMat.normalScale[1]);
+        if (storeMat) {
+          matParams.aoMapIntensity = storeMat.aoMapIntensity ?? 1;
+          matParams.alphaTest = storeMat.alphaTest || 0;
+          matParams.depthWrite = storeMat.depthWrite !== false;
+          matParams.flatShading = Boolean(storeMat.flatShading);
+        }
+        if (simulateTransmission) matParams.depthWrite = false;
+        if (physicalNeeded) {
+          matParams.clearcoat = clampNum(storeMat.clearcoat, 0, 1, 0);
+          matParams.clearcoatRoughness = clampNum(storeMat.clearcoatRoughness, 0, 1, 0);
+          if (storeMat.clearcoatNormalScale) matParams.clearcoatNormalScale = new THREE.Vector2(storeMat.clearcoatNormalScale[0], storeMat.clearcoatNormalScale[1]);
+          if (storeMat.sheenLinear) matParams.sheen = new THREE.Color().fromArray(storeMat.sheenLinear);
+          if (typeof storeMat.reflectivity === 'number') matParams.reflectivity = clampNum(storeMat.reflectivity, 0, 1, 0.5);
+        }
+        const storeEmissiveActive = storeMat?.emissiveLinear && (storeMat.emissiveLinear[0] + storeMat.emissiveLinear[1] + storeMat.emissiveLinear[2] > 0.001);
+        const partEmissiveActive = typeof part.emissive === 'string' && /^#[0-9A-Fa-f]{6}$/.test(part.emissive) && part.emissive.toLowerCase() !== '#000000';
+        if (partEmissiveActive) {
+          matParams.emissive = new THREE.Color(part.emissive);
+          matParams.emissiveIntensity = clampNum(part.emissiveIntensity, 0, 3, 0.85);
+        } else if (storeEmissiveActive) {
+          matParams.emissive = new THREE.Color().fromArray(storeMat.emissiveLinear);
+          matParams.emissiveIntensity = clampNum(storeMat.emissiveIntensity, 0, 3, 1);
+        }
+
+        const material = physicalNeeded ? new THREE.MeshPhysicalMaterial(matParams) : new THREE.MeshStandardMaterial(matParams);
         const mesh = new THREE.Mesh(geometry, material);
         mesh.castShadow = !isTransparent;
         mesh.receiveShadow = true;
@@ -2950,7 +3004,13 @@
           userScaleMult: 1,
           explodeDir: new THREE.Vector3(),
           originalMaterial: material,
-          originalUV: geometry.attributes.uv ? geometry.attributes.uv.clone() : null
+          originalUV: geometry.attributes.uv ? geometry.attributes.uv.clone() : null,
+          baseEmissive: {
+            hex: material.emissive ? material.emissive.getHex() : 0,
+            intensity: typeof material.emissiveIntensity === 'number' ? material.emissiveIntensity : 1
+          },
+          baseTransparent: isTransparent,
+          simulatedTransmission: simulateTransmission
         });
       });
 
@@ -3169,6 +3229,111 @@
       showToast('Проект .JSON сохранён!', 'success');
     }
 
+    // ---- РАБОТА С ТЕКСТУРАМИ И МАТЕРИАЛАМИ ИМПОРТИРОВАННЫХ 3D-МОДЕЛЕЙ ----
+    const SCANNED_TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'transmissionMap', 'clearcoatMap', 'clearcoatRoughnessMap', 'clearcoatNormalMap'];
+
+    function readBufferAttributeAsFloats(attr, itemSize) {
+      const count = attr.count;
+      const out = new Float32Array(count * itemSize);
+      if (!attr) return out;
+      const rawArray = attr.array || attr.data?.array;
+      const isFloat = rawArray instanceof Float32Array;
+      const scale = attr.normalized && !isFloat ? 1 / (rawArray instanceof Uint16Array ? 65535 : 255) : 1;
+      for (let i = 0; i < count; i++) {
+        out[i * itemSize] = attr.getX(i) * scale;
+        if (itemSize > 1) out[i * itemSize + 1] = attr.getY(i) * scale;
+        if (itemSize > 2) out[i * itemSize + 2] = attr.getZ(i) * scale;
+        if (itemSize > 3) out[i * itemSize + 3] = attr.getW(i) * scale;
+      }
+      return out;
+    }
+
+    // Снимок геометрии и PBR-материала из GLTF/GLB: позиции, нормали, UV, цвета, индексы и текстуры
+    function buildScannedMeshRecord(geometry, material, matrixWorld) {
+      if (!geometry?.attributes?.position) return null;
+      const posAttr = geometry.attributes.position;
+      const count = posAttr.count;
+      const positions = new Float32Array(count * 3);
+      const v = new THREE.Vector3();
+      if (matrixWorld) {
+        for (let i = 0; i < count; i++) {
+          v.fromBufferAttribute(posAttr, i).applyMatrix4(matrixWorld);
+          positions[i * 3] = v.x; positions[i * 3 + 1] = v.y; positions[i * 3 + 2] = v.z;
+        }
+      } else {
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = posAttr.getX(i); positions[i * 3 + 1] = posAttr.getY(i); positions[i * 3 + 2] = posAttr.getZ(i);
+        }
+      }
+
+      let normals = null;
+      if (geometry.attributes.normal) {
+        const normAttr = geometry.attributes.normal;
+        normals = new Float32Array(count * 3);
+        const n = new THREE.Vector3();
+        const nm = matrixWorld ? new THREE.Matrix3().getNormalMatrix(matrixWorld) : null;
+        for (let i = 0; i < count; i++) {
+          n.fromBufferAttribute(normAttr, i);
+          if (nm) n.applyMatrix3(nm);
+          if (n.lengthSq() > 0) n.normalize(); else n.set(0, 1, 0);
+          normals[i * 3] = n.x; normals[i * 3 + 1] = n.y; normals[i * 3 + 2] = n.z;
+        }
+      }
+
+      const colors = geometry.attributes.color ? readBufferAttributeAsFloats(geometry.attributes.color, 3) : null;
+      const uvs = geometry.attributes.uv ? readBufferAttributeAsFloats(geometry.attributes.uv, 2) : null;
+      const uvs2 = geometry.attributes.uv2 ? readBufferAttributeAsFloats(geometry.attributes.uv2, 2) : null;
+
+      let indices = null;
+      if (geometry.index) {
+        const src = geometry.index;
+        const flip = matrixWorld && matrixWorld.determinant() < 0;
+        indices = new Uint32Array(src.count);
+        if (flip) {
+          for (let i = 0; i + 2 < src.count; i += 3) {
+            indices[i] = src.getX(i); indices[i + 1] = src.getX(i + 2); indices[i + 2] = src.getX(i + 1);
+          }
+        } else {
+          for (let i = 0; i < src.count; i++) indices[i] = src.getX(i);
+        }
+      }
+
+      const mat = Array.isArray(material) ? material[0] : material;
+      const record = { positions, normals, colors, uvs, uvs2, indices, material: null, maps: {}, hasTexture: false };
+      if (mat) {
+        const hex = mat.color ? '#' + mat.color.getHexString() : '#cbd5e1';
+        record.material = {
+          colorHex: hex,
+          colorLinear: mat.color ? [mat.color.r, mat.color.g, mat.color.b] : null,
+          emissiveLinear: mat.emissive ? [mat.emissive.r, mat.emissive.g, mat.emissive.b] : null,
+          emissiveIntensity: typeof mat.emissiveIntensity === 'number' ? mat.emissiveIntensity : 1,
+          roughness: typeof mat.roughness === 'number' ? mat.roughness : null,
+          metalness: typeof mat.metalness === 'number' ? mat.metalness : null,
+          opacity: typeof mat.opacity === 'number' ? mat.opacity : 1,
+          transparent: Boolean(mat.transparent),
+          alphaTest: typeof mat.alphaTest === 'number' ? mat.alphaTest : 0,
+          depthWrite: mat.depthWrite !== false,
+          side: mat.side,
+          normalScale: mat.normalScale ? [mat.normalScale.x, mat.normalScale.y] : null,
+          aoMapIntensity: typeof mat.aoMapIntensity === 'number' ? mat.aoMapIntensity : 1,
+          flatShading: Boolean(mat.flatShading),
+          envMapIntensity: typeof mat.envMapIntensity === 'number' ? mat.envMapIntensity : 1,
+          isPhysical: Boolean(mat.isMeshPhysicalMaterial),
+          clearcoat: typeof mat.clearcoat === 'number' ? mat.clearcoat : 0,
+          clearcoatRoughness: typeof mat.clearcoatRoughness === 'number' ? mat.clearcoatRoughness : 0,
+          clearcoatNormalScale: mat.clearcoatNormalScale ? [mat.clearcoatNormalScale.x, mat.clearcoatNormalScale.y] : null,
+          sheenLinear: mat.sheen && mat.sheen.isColor ? [mat.sheen.r, mat.sheen.g, mat.sheen.b] : null,
+          transmission: typeof mat.transmission === 'number' ? mat.transmission : 0,
+          reflectivity: typeof mat.reflectivity === 'number' ? mat.reflectivity : 0.5
+        };
+        SCANNED_TEXTURE_SLOTS.forEach(slot => {
+          const tex = mat[slot];
+          if (tex && tex.image) { record.maps[slot] = tex; record.hasTexture = true; }
+        });
+      }
+      return record;
+    }
+
     // ---- ИМПОРТ СВОИХ 3D-ФАЙЛОВ (.GLB / .GLTF / .STL / .OBJ / .JSON) ----
     function parseSTLBuffer(arrayBuffer) {
       const dv = new DataView(arrayBuffer);
@@ -3274,27 +3439,22 @@
             let idx = 0;
             gltf.scene.traverse(obj => {
               if (!obj.isMesh || !obj.geometry?.attributes?.position) return;
-              const geo = obj.geometry.clone();
-              geo.applyMatrix4(obj.matrixWorld);
-              const pos = new Float32Array(geo.attributes.position.array);
-              const norm = geo.attributes.normal ? new Float32Array(geo.attributes.normal.array) : null;
-              const col = geo.attributes.color ? new Float32Array(geo.attributes.color.array) : null;
-              const ind = geo.index ? new Uint32Array(geo.index.array) : null;
-              const geoId = `glb_${Date.now()}_${idx++}`;
-              SCANNED_MESH_STORE[geoId] = { positions: pos, normals: norm, colors: col, indices: ind };
               const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-              const hex = mat?.color ? '#' + mat.color.getHexString() : '#cbd5e1';
+              const record = buildScannedMeshRecord(obj.geometry, mat, obj.matrixWorld);
+              if (!record) return;
+              const geoId = `glb_${Date.now()}_${idx++}`;
+              SCANNED_MESH_STORE[geoId] = record;
               parts.push({
                 name: obj.name || `Деталь ${idx}`, type: 'scannedMesh', scannedGeoId: geoId,
                 position:{x:0,y:0,z:0}, rotation:{x:0,y:0,z:0}, scale:{x:1,y:1,z:1},
-                color: hex, materialTexture: 'smooth',
-                roughness: mat?.roughness ?? 0.4, metalness: mat?.metalness ?? 0.2,
-                opacity: mat?.opacity ?? 1, animationRole: 'static'
+                color: record.material?.colorHex || '#cbd5e1', materialTexture: 'smooth',
+                roughness: record.material?.roughness ?? 0.4, metalness: record.material?.metalness ?? 0.2,
+                opacity: record.material?.opacity ?? 1, animationRole: 'static'
               });
-              geo.dispose();
             });
             if (!parts.length) { showToast('В .GLB не найдено 3D-геометрии.', 'error'); return; }
-            const bp = { objectName: baseTitle, category: 'Импорт .GLB', analysisNotes: `Импортировано деталей: ${parts.length}.`, animationStyle: 'turntable', recommendedLighting: 'studio', parts };
+            const texturedParts = parts.filter(p => SCANNED_MESH_STORE[p.scannedGeoId]?.hasTexture).length;
+            const bp = { objectName: baseTitle, category: 'Импорт .GLB', analysisNotes: `Импортировано деталей: ${parts.length}${texturedParts ? `, с текстурами и PBR-материалами: ${texturedParts}` : ''}.`, animationStyle: 'turntable', recommendedLighting: 'studio', parts };
             pushUndoState(); build3DModelFromBlueprint(bp, false); saveCurrentToSessionLibrary('GLB');
             if (window.innerWidth < 960) setMobileTab('viewport');
             showToast(`Открыта .GLB модель (${parts.length} дет.)!`, 'success');
@@ -3364,18 +3524,28 @@
       if (APP_STATE.currentBlueprint) APP_STATE.currentBlueprint.animationStyle = style;
     }
 
+    function clearPartHighlight(entry) {
+      if (!entry || !entry.highlighted) return;
+      entry.highlighted = false;
+      if (entry.baseEmissive && entry.originalMaterial.emissive) {
+        entry.originalMaterial.emissive.setHex(entry.baseEmissive.hex);
+        entry.originalMaterial.emissiveIntensity = entry.baseEmissive.intensity;
+      }
+    }
+
     function selectPart(index) {
       if (APP_STATE.selectedPartIndex >= 0 && partEntries[APP_STATE.selectedPartIndex]) {
         const prev = partEntries[APP_STATE.selectedPartIndex];
-        if (!prev.part.emissive) { prev.originalMaterial.emissive.setHex(0x000000); prev.originalMaterial.emissiveIntensity = 0; }
+        clearPartHighlight(prev);
         document.getElementById(`part-row-${prev.index}`)?.classList.remove('selected');
       }
       APP_STATE.selectedPartIndex = index;
       const entry = partEntries[index];
       if (!entry) return;
       if (window.innerWidth >= 960 && APP_STATE.activeTab !== 'editor') setStudioTab('editor');
-      if (APP_STATE.renderMode === 'pbr' && !entry.part.emissive) {
+      if (APP_STATE.renderMode === 'pbr' && entry.baseEmissive && entry.baseEmissive.hex === 0) {
         entry.originalMaterial.emissive.setHex(0x4f46e5); entry.originalMaterial.emissiveIntensity = 0.35;
+        entry.highlighted = true;
       }
       const row = document.getElementById(`part-row-${index}`);
       if (row) { row.classList.add('selected'); row.scrollIntoView({ block:'nearest', behavior:'smooth' }); }
@@ -3409,7 +3579,7 @@
     function deselectPart() {
       if (APP_STATE.selectedPartIndex >= 0 && partEntries[APP_STATE.selectedPartIndex]) {
         const prev = partEntries[APP_STATE.selectedPartIndex];
-        if (!prev.part.emissive) { prev.originalMaterial.emissive.setHex(0x000000); prev.originalMaterial.emissiveIntensity = 0; }
+        clearPartHighlight(prev);
         document.getElementById(`part-row-${prev.index}`)?.classList.remove('selected');
       }
       APP_STATE.selectedPartIndex = -1;
@@ -3594,69 +3764,344 @@
       setTimeout(() => URL.revokeObjectURL(url), 2500);
     }
 
-    function exportGLB() {
+    // ---- ЭКСПОРТ .GLB С UV, PBR-ТЕКСТУРАМИ И МАТЕРИАЛАМИ ----
+    function textureImageToCanvas(tex, maxSize = 2048) {
+      const image = tex?.image;
+      if (!image) return null;
+      const width = image.width || image.videoWidth || image.naturalWidth || 0;
+      const height = image.height || image.videoHeight || image.naturalHeight || 0;
+      if (!width || !height) return null;
+      const isData = Boolean(image.data && image.data.length);
+      const scale = Math.min(1, maxSize / Math.max(width, height));
+      const w = Math.max(1, Math.round(width * scale));
+      const h = Math.max(1, Math.round(height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      if (isData) {
+        const data = image.data;
+        const channels = Math.max(1, Math.round(data.length / (width * height)));
+        const isFloat = data instanceof Float32Array;
+        const rgba = new Uint8ClampedArray(w * h * 4);
+        for (let y = 0; y < h; y++) {
+          const sy = Math.min(height - 1, Math.floor(y * height / h));
+          for (let x = 0; x < w; x++) {
+            const sx = Math.min(width - 1, Math.floor(x * width / w));
+            const src = (sy * width + sx) * channels;
+            const dst = (y * w + x) * 4;
+            for (let c = 0; c < 3; c++) {
+              let val = data[src + Math.min(c, channels - 1)] ?? (c === 0 ? 0 : 255);
+              if (isFloat) val = val <= 1 ? val * 255 : val;
+              rgba[dst + c] = val;
+            }
+            const alpha = channels >= 4 ? data[src + 3] : 255;
+            rgba[dst + 3] = isFloat && alpha <= 1 ? alpha * 255 : alpha;
+          }
+        }
+        ctx.putImageData(new ImageData(rgba, w, h), 0, 0);
+      } else {
+        try {
+          if (tex.flipY) { ctx.translate(0, h); ctx.scale(1, -1); }
+          ctx.drawImage(image, 0, 0, w, h);
+        } catch (e) { return null; }
+      }
+      return canvas;
+    }
+
+    async function canvasToTextureBytes(canvas, mimeType, quality = 0.9) {
+      const dataUrl = mimeType === 'image/jpeg' ? canvas.toDataURL('image/jpeg', quality) : canvas.toDataURL('image/png');
+      try {
+        const resp = await fetch(dataUrl);
+        return new Uint8Array(await resp.arrayBuffer());
+      } catch (e) {
+        const bin = atob(dataUrl.split(',')[1] || '');
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+    }
+
+    async function exportGLB() {
       if (!modelGroup || !partEntries.length) return;
-      modelGroup.updateMatrixWorld(true);
-      const gltf = { asset:{version:"2.0",generator:"3D Balovstvo"}, scene:0, scenes:[{nodes:[]}], nodes:[], meshes:[], materials:[], buffers:[{byteLength:0}], bufferViews:[], accessors:[] };
-      const binChunks = []; let byteOffset = 0;
-      const appendChunk = (ta, target) => {
-        const bytes = new Uint8Array(ta.buffer, ta.byteOffset, ta.byteLength), pad = (4 - (bytes.byteLength % 4)) % 4;
-        const bv = gltf.bufferViews.length;
-        gltf.bufferViews.push({ buffer:0, byteOffset, byteLength:bytes.byteLength, ...(target ? {target} : {}) });
-        binChunks.push(bytes); if (pad > 0) binChunks.push(new Uint8Array(pad));
-        byteOffset += bytes.byteLength + pad; return bv;
-      };
-      const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
-      partEntries.forEach((entry, idx) => {
-        if (!entry.mesh.visible) return;
-        const mesh = entry.mesh, geo = mesh.geometry, posAttr = geo.attributes.position; if (!posAttr) return;
-        const normAttr = geo.attributes.normal; nm.getNormalMatrix(mesh.matrixWorld);
-        const count = posAttr.count, posArr = new Float32Array(count*3), normArr = new Float32Array(count*3);
-        let minX=Infinity, minY=Infinity, minZ=Infinity, maxX=-Infinity, maxY=-Infinity, maxZ=-Infinity;
-        for (let i = 0; i < count; i++) {
-          v.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
-          posArr[i*3]=v.x; posArr[i*3+1]=v.y; posArr[i*3+2]=v.z;
-          if (v.x<minX) minX=v.x; if (v.y<minY) minY=v.y; if (v.z<minZ) minZ=v.z;
-          if (v.x>maxX) maxX=v.x; if (v.y>maxY) maxY=v.y; if (v.z>maxZ) maxZ=v.z;
-          if (normAttr) { n.fromBufferAttribute(normAttr, i).applyMatrix3(nm).normalize(); normArr[i*3]=n.x; normArr[i*3+1]=n.y; normArr[i*3+2]=n.z; }
-          else { normArr[i*3]=0; normArr[i*3+1]=1; normArr[i*3+2]=0; }
+      try {
+        modelGroup.updateMatrixWorld(true);
+        const gltf = {
+          asset: { version: "2.0", generator: "3D Balovstvo (PBR + textures)" },
+          extensionsUsed: [],
+          scene: 0, scenes: [{ nodes: [] }],
+          nodes: [], meshes: [], materials: [],
+          images: [], textures: [], samplers: [],
+          buffers: [{ byteLength: 0 }], bufferViews: [], accessors: []
+        };
+        const binChunks = []; let byteOffset = 0;
+        const appendChunk = (ta, target) => {
+          const bytes = new Uint8Array(ta.buffer, ta.byteOffset, ta.byteLength), pad = (4 - (bytes.byteLength % 4)) % 4;
+          const bv = gltf.bufferViews.length;
+          gltf.bufferViews.push({ buffer: 0, byteOffset, byteLength: bytes.byteLength, ...(target ? { target } : {}) });
+          binChunks.push(bytes); if (pad > 0) binChunks.push(new Uint8Array(pad));
+          byteOffset += bytes.byteLength + pad; return bv;
+        };
+        const appendImageBytes = (bytes, mimeType) => {
+          const pad = (4 - (bytes.byteLength % 4)) % 4;
+          const bv = gltf.bufferViews.length;
+          gltf.bufferViews.push({ buffer: 0, byteOffset, byteLength: bytes.byteLength });
+          binChunks.push(bytes); if (pad > 0) binChunks.push(new Uint8Array(pad));
+          byteOffset += bytes.byteLength + pad;
+          const imageIndex = gltf.images.length;
+          gltf.images.push({ bufferView: bv, mimeType });
+          return imageIndex;
+        };
+        const wrapMap = { [THREE.RepeatWrapping]: 10497, [THREE.ClampToEdgeWrapping]: 33071, [THREE.MirroredRepeatWrapping]: 33648 };
+        const filterMap = { [THREE.NearestFilter]: 9728, [THREE.LinearFilter]: 9729, [THREE.NearestMipmapNearestFilter]: 9984, [THREE.LinearMipmapNearestFilter]: 9985, [THREE.NearestMipmapLinearFilter]: 9986, [THREE.LinearMipmapLinearFilter]: 9987 };
+        const imageCache = new WeakMap();
+        const texCache = new Map();
+
+        const getSamplerIndex = (tex) => {
+          const wrapS = wrapMap[tex.wrapS] || 10497, wrapT = wrapMap[tex.wrapT] || 10497;
+          const magFilter = filterMap[tex.magFilter] || 9729, minFilter = filterMap[tex.minFilter] || 9987;
+          let si = gltf.samplers.findIndex(s => s.wrapS === wrapS && s.wrapT === wrapT && s.magFilter === magFilter && s.minFilter === minFilter);
+          if (si < 0) { si = gltf.samplers.length; gltf.samplers.push({ magFilter, minFilter, wrapS, wrapT }); }
+          return si;
+        };
+
+        const ensureTextureIndex = async (tex, preferPng = false) => {
+          if (!tex || !tex.image) return undefined;
+          const mimeType = preferPng ? 'image/png' : 'image/jpeg';
+          const cacheKey = tex.uuid + '|' + mimeType;
+          if (texCache.has(cacheKey)) return texCache.get(cacheKey);
+          const image = tex.image;
+          let imageIndex;
+          if (image && typeof image === 'object') {
+            let imgCache = imageCache.get(image);
+            if (!imgCache) { imgCache = {}; imageCache.set(image, imgCache); }
+            const imgKey = mimeType + '|' + (tex.flipY ? 'flip' : 'noflip');
+            if (imgCache[imgKey] !== undefined) {
+              imageIndex = imgCache[imgKey];
+            } else {
+              const canvas = textureImageToCanvas(tex, 2048);
+              if (!canvas) return undefined;
+              const bytes = await canvasToTextureBytes(canvas, mimeType, 0.9);
+              imageIndex = appendImageBytes(bytes, mimeType);
+              imgCache[imgKey] = imageIndex;
+            }
+          } else {
+            const canvas = textureImageToCanvas(tex, 2048);
+            if (!canvas) return undefined;
+            const bytes = await canvasToTextureBytes(canvas, mimeType, 0.9);
+            imageIndex = appendImageBytes(bytes, mimeType);
+          }
+          gltf.textures.push({ sampler: getSamplerIndex(tex), source: imageIndex, ...(tex.name ? { name: tex.name } : {}) });
+          const ti = gltf.textures.length - 1;
+          texCache.set(cacheKey, ti);
+          return ti;
+        };
+
+        const textureInfo = (tex, index, extra = {}) => {
+          const info = { index, ...extra };
+          if (tex) {
+            const off = tex.offset, rep = tex.repeat;
+            const hasTransform = (off && (Math.abs(off.x) > 1e-6 || Math.abs(off.y) > 1e-6))
+              || (rep && (Math.abs(rep.x - 1) > 1e-6 || Math.abs(rep.y - 1) > 1e-6))
+              || (tex.rotation && Math.abs(tex.rotation) > 1e-6);
+            if (hasTransform) {
+              info.extensions = { KHR_texture_transform: { offset: [off.x, off.y], rotation: tex.rotation || 0, scale: [rep.x, rep.y] } };
+              if (!gltf.extensionsUsed.includes('KHR_texture_transform')) gltf.extensionsUsed.push('KHR_texture_transform');
+            }
+          }
+          return info;
+        };
+
+        const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
+        for (let idx = 0; idx < partEntries.length; idx++) {
+          const entry = partEntries[idx];
+          if (!entry.mesh.visible) continue;
+          const mesh = entry.mesh, geo = mesh.geometry, posAttr = geo.attributes.position; if (!posAttr) continue;
+          const normAttr = geo.attributes.normal; nm.getNormalMatrix(mesh.matrixWorld);
+          const count = posAttr.count, posArr = new Float32Array(count * 3), normArr = new Float32Array(count * 3);
+          let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+          for (let i = 0; i < count; i++) {
+            v.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+            posArr[i * 3] = v.x; posArr[i * 3 + 1] = v.y; posArr[i * 3 + 2] = v.z;
+            if (v.x < minX) minX = v.x; if (v.y < minY) minY = v.y; if (v.z < minZ) minZ = v.z;
+            if (v.x > maxX) maxX = v.x; if (v.y > maxY) maxY = v.y; if (v.z > maxZ) maxZ = v.z;
+            if (normAttr) { n.fromBufferAttribute(normAttr, i).applyMatrix3(nm).normalize(); normArr[i * 3] = n.x; normArr[i * 3 + 1] = n.y; normArr[i * 3 + 2] = n.z; }
+            else { normArr[i * 3] = 0; normArr[i * 3 + 1] = 1; normArr[i * 3 + 2] = 0; }
+          }
+          const posAcc = gltf.accessors.length;
+          gltf.accessors.push({ bufferView: appendChunk(posArr, 34962), componentType: 5126, count, type: "VEC3", min: [minX, minY, minZ], max: [maxX, maxY, maxZ] });
+          const normAcc = gltf.accessors.length;
+          gltf.accessors.push({ bufferView: appendChunk(normArr, 34962), componentType: 5126, count, type: "VEC3" });
+          let uvAcc;
+          const uvAttr = entry.originalUV || geo.attributes.uv;
+          const uvArr = (uvAttr && uvAttr.count === count) ? new Float32Array(count * 2) : null;
+          if (uvArr) {
+            for (let i = 0; i < count; i++) { uvArr[i * 2] = uvAttr.getX(i); uvArr[i * 2 + 1] = uvAttr.getY(i); }
+            uvAcc = gltf.accessors.length;
+            gltf.accessors.push({ bufferView: appendChunk(uvArr, 34962), componentType: 5126, count, type: "VEC2" });
+          }
+          let uv2Acc;
+          let uv2Separate = false;
+          const uv2Attr = geo.attributes.uv2;
+          if (uv2Attr && uv2Attr.count === count) {
+            const uv2Arr = new Float32Array(count * 2);
+            let differs = !uvArr;
+            for (let i = 0; i < count; i++) {
+              const u = uv2Attr.getX(i), w = uv2Attr.getY(i);
+              uv2Arr[i * 2] = u; uv2Arr[i * 2 + 1] = w;
+              if (!differs && (Math.abs(u - uvArr[i * 2]) > 1e-5 || Math.abs(w - uvArr[i * 2 + 1]) > 1e-5)) differs = true;
+            }
+            if (differs) {
+              uv2Separate = true;
+              uv2Acc = gltf.accessors.length;
+              gltf.accessors.push({ bufferView: appendChunk(uv2Arr, 34962), componentType: 5126, count, type: "VEC2" });
+            }
+          }
+          let colAcc;
+          if (geo.attributes.color) {
+            const colArr = new Float32Array(count * 3), ca = geo.attributes.color;
+            for (let i = 0; i < count; i++) { colArr[i * 3] = ca.getX(i); colArr[i * 3 + 1] = ca.getY(i); colArr[i * 3 + 2] = ca.getZ(i); }
+            colAcc = gltf.accessors.length; gltf.accessors.push({ bufferView: appendChunk(colArr, 34962), componentType: 5126, count, type: "VEC3" });
+          }
+          let idxAcc;
+          if (geo.index) {
+            const use32 = count > 65535, idxArr = use32 ? new Uint32Array(geo.index.array) : new Uint16Array(geo.index.array);
+            idxAcc = gltf.accessors.length; gltf.accessors.push({ bufferView: appendChunk(idxArr, 34963), componentType: use32 ? 5125 : 5123, count: idxArr.length, type: "SCALAR" });
+          }
+
+          const mat = entry.originalMaterial;
+          const storeRec = entry.part.type === 'scannedMesh' ? SCANNED_MESH_STORE[entry.part.scannedGeoId] : null;
+          const storeMatRec = storeRec?.material || null;
+          const c = mat.color.clone();
+          const sCol = storeMatRec?.colorLinear;
+          const untouchedImportedColor = sCol && Math.abs(c.r - sCol[0]) < 1e-4 && Math.abs(c.g - sCol[1]) < 1e-4 && Math.abs(c.b - sCol[2]) < 1e-4;
+          if (!untouchedImportedColor) c.convertSRGBToLinear();
+          const storeTrans = clampNum(storeMatRec?.transmission ?? 0, 0, 1, 0);
+          const simulatedTrans = Boolean(storeMatRec?.isPhysical && storeTrans > 0.05);
+          const opacity = simulatedTrans ? 1 : clampNum(mat.opacity, 0, 1, 1);
+          const pbr = {
+            baseColorFactor: [clampNum(c.r, 0, 1, 0), clampNum(c.g, 0, 1, 0), clampNum(c.b, 0, 1, 0), opacity],
+            metallicFactor: typeof mat.metalness === 'number' ? Math.min(1, Math.max(0, mat.metalness)) : 1,
+            roughnessFactor: typeof mat.roughness === 'number' ? Math.min(1, Math.max(0, mat.roughness)) : 1
+          };
+          const gltfMat = { name: entry.part.name || `M_${idx}`, pbrMetallicRoughness: pbr, doubleSided: mat.side === THREE.DoubleSide };
+          const needAlpha = Boolean((mat.transparent && !simulatedTrans) || opacity < 0.999 || mat.alphaTest > 0);
+          const addMatExtension = (name, extObj) => {
+            gltfMat.extensions = gltfMat.extensions || {};
+            gltfMat.extensions[name] = extObj;
+            if (!gltf.extensionsUsed.includes(name)) gltf.extensionsUsed.push(name);
+          };
+
+          if (mat.map) {
+            const mapId = await ensureTextureIndex(mat.map, needAlpha || mat.alphaTest > 0);
+            if (mapId !== undefined) pbr.baseColorTexture = textureInfo(mat.map, mapId);
+          }
+          if (mat.roughnessMap || mat.metalnessMap) {
+            const mrTex = mat.roughnessMap || mat.metalnessMap;
+            const mrId = await ensureTextureIndex(mrTex, false);
+            if (mrId !== undefined) pbr.metallicRoughnessTexture = textureInfo(mrTex, mrId);
+          }
+          if (mat.normalMap) {
+            const nId = await ensureTextureIndex(mat.normalMap, false);
+            if (nId !== undefined) gltfMat.normalTexture = textureInfo(mat.normalMap, nId, { scale: mat.normalScale ? mat.normalScale.x : 1 });
+          }
+          if (mat.aoMap) {
+            const aoId = await ensureTextureIndex(mat.aoMap, false);
+            if (aoId !== undefined) gltfMat.occlusionTexture = textureInfo(mat.aoMap, aoId, { strength: mat.aoMapIntensity ?? 1, ...(uv2Separate ? { texCoord: 1 } : {}) });
+          }
+          let emColor = null;
+          const pEm = entry.part.emissive;
+          const pEmActive = typeof pEm === 'string' && /^#[0-9A-Fa-f]{6}$/.test(pEm) && pEm.toLowerCase() !== '#000000';
+          if (pEmActive) {
+            const ec = new THREE.Color(pEm).convertSRGBToLinear();
+            const inten = typeof entry.part.emissiveIntensity === 'number' ? entry.part.emissiveIntensity : 0.85;
+            emColor = [ec.r * inten, ec.g * inten, ec.b * inten];
+          } else if (storeMatRec?.emissiveLinear) {
+            const se = storeMatRec.emissiveLinear;
+            if (se[0] + se[1] + se[2] > 0.001) {
+              const inten = typeof storeMatRec.emissiveIntensity === 'number' ? storeMatRec.emissiveIntensity : 1;
+              emColor = [se[0] * inten, se[1] * inten, se[2] * inten];
+            }
+          }
+          if (emColor && (emColor[0] + emColor[1] + emColor[2] > 0.001)) {
+            let strength = 1;
+            const maxEm = Math.max(emColor[0], emColor[1], emColor[2]);
+            if (maxEm > 1) { strength = maxEm; emColor = emColor.map(x => x / strength); }
+            gltfMat.emissiveFactor = emColor.map(x => clampNum(x, 0, 1, 0));
+            if (strength > 1.001) addMatExtension('KHR_materials_emissive_strength', { emissiveStrength: strength });
+          } else if (mat.emissiveMap) {
+            gltfMat.emissiveFactor = [1, 1, 1];
+          }
+          if (mat.emissiveMap) {
+            const emId = await ensureTextureIndex(mat.emissiveMap, false);
+            if (emId !== undefined) gltfMat.emissiveTexture = textureInfo(mat.emissiveMap, emId);
+          }
+          if (simulatedTrans) {
+            const transExt = { transmissionFactor: storeTrans };
+            if (storeRec?.maps?.transmissionMap) {
+              const trId = await ensureTextureIndex(storeRec.maps.transmissionMap, false);
+              if (trId !== undefined) transExt.transmissionTexture = textureInfo(storeRec.maps.transmissionMap, trId);
+            }
+            addMatExtension('KHR_materials_transmission', transExt);
+          }
+          if (storeMatRec?.isPhysical) {
+            const hasClearcoat = (storeMatRec.clearcoat || 0) > 0.001 || storeRec?.maps?.clearcoatMap || storeRec?.maps?.clearcoatRoughnessMap || storeRec?.maps?.clearcoatNormalMap;
+            if (hasClearcoat) {
+              const cc = {
+                clearcoatFactor: clampNum(storeMatRec.clearcoat, 0, 1, 0),
+                clearcoatRoughnessFactor: clampNum(storeMatRec.clearcoatRoughness, 0, 1, 0)
+              };
+              if (storeRec.maps?.clearcoatMap) {
+                const id = await ensureTextureIndex(storeRec.maps.clearcoatMap, false);
+                if (id !== undefined) cc.clearcoatTexture = textureInfo(storeRec.maps.clearcoatMap, id);
+              }
+              if (storeRec.maps?.clearcoatRoughnessMap) {
+                const id = await ensureTextureIndex(storeRec.maps.clearcoatRoughnessMap, false);
+                if (id !== undefined) cc.clearcoatRoughnessTexture = textureInfo(storeRec.maps.clearcoatRoughnessMap, id);
+              }
+              if (storeRec.maps?.clearcoatNormalMap) {
+                const id = await ensureTextureIndex(storeRec.maps.clearcoatNormalMap, false);
+                if (id !== undefined) {
+                  const nScale = storeMatRec.clearcoatNormalScale ? { scale: storeMatRec.clearcoatNormalScale[0] } : {};
+                  cc.clearcoatNormalTexture = textureInfo(storeRec.maps.clearcoatNormalMap, id, nScale);
+                }
+              }
+              addMatExtension('KHR_materials_clearcoat', cc);
+            }
+            if (storeMatRec.sheenLinear && (storeMatRec.sheenLinear[0] + storeMatRec.sheenLinear[1] + storeMatRec.sheenLinear[2] > 0.001)) {
+              addMatExtension('KHR_materials_sheen', { sheenColorFactor: storeMatRec.sheenLinear.map(x => clampNum(x, 0, 1, 0)) });
+            }
+          }
+          if (mat.alphaTest > 0) { gltfMat.alphaMode = "MASK"; gltfMat.alphaCutoff = mat.alphaTest; }
+          else if (needAlpha) gltfMat.alphaMode = "BLEND";
+
+          const matIndex = gltf.materials.length; gltf.materials.push(gltfMat);
+          const prim = { attributes: { POSITION: posAcc, NORMAL: normAcc }, material: matIndex };
+          if (uvAcc !== undefined) prim.attributes.TEXCOORD_0 = uvAcc;
+          if (uv2Acc !== undefined) prim.attributes.TEXCOORD_1 = uv2Acc;
+          if (colAcc !== undefined) prim.attributes.COLOR_0 = colAcc;
+          if (idxAcc !== undefined) prim.indices = idxAcc;
+          const mi = gltf.meshes.length; gltf.meshes.push({ name: entry.part.name || `P_${idx}`, primitives: [prim] });
+          const ni = gltf.nodes.length; gltf.nodes.push({ name: entry.part.name || `N_${idx}`, mesh: mi });
+          gltf.scenes[0].nodes.push(ni);
         }
-        const posAcc = gltf.accessors.length;
-        gltf.accessors.push({ bufferView:appendChunk(posArr,34962), componentType:5126, count, type:"VEC3", min:[minX,minY,minZ], max:[maxX,maxY,maxZ] });
-        const normAcc = gltf.accessors.length;
-        gltf.accessors.push({ bufferView:appendChunk(normArr,34962), componentType:5126, count, type:"VEC3" });
-        let colAcc;
-        if (geo.attributes.color) {
-          const colArr = new Float32Array(count*3), ca = geo.attributes.color;
-          for (let i = 0; i < count; i++) { colArr[i*3]=ca.getX(i); colArr[i*3+1]=ca.getY(i); colArr[i*3+2]=ca.getZ(i); }
-          colAcc = gltf.accessors.length; gltf.accessors.push({ bufferView:appendChunk(colArr,34962), componentType:5126, count, type:"VEC3" });
-        }
-        let idxAcc;
-        if (geo.index) {
-          const use32 = count > 65535, idxArr = use32 ? new Uint32Array(geo.index.array) : new Uint16Array(geo.index.array);
-          idxAcc = gltf.accessors.length; gltf.accessors.push({ bufferView:appendChunk(idxArr,34963), componentType:use32?5125:5123, count:idxArr.length, type:"SCALAR" });
-        }
-        const mat = entry.originalMaterial, c = mat.color.clone().convertSRGBToLinear();
-        const gltfMat = { name:entry.part.name||`M_${idx}`, pbrMetallicRoughness:{ baseColorFactor:[c.r,c.g,c.b,mat.opacity], metallicFactor:mat.metalness, roughnessFactor:mat.roughness }, doubleSided:mat.side===THREE.DoubleSide };
-        if (mat.transparent && mat.opacity < 0.99) gltfMat.alphaMode = "BLEND";
-        const matIndex = gltf.materials.length; gltf.materials.push(gltfMat);
-        const prim = { attributes:{ POSITION:posAcc, NORMAL:normAcc }, material:matIndex };
-        if (colAcc !== undefined) prim.attributes.COLOR_0 = colAcc;
-        if (idxAcc !== undefined) prim.indices = idxAcc;
-        const mi = gltf.meshes.length; gltf.meshes.push({ name:entry.part.name||`P_${idx}`, primitives:[prim] });
-        const ni = gltf.nodes.length; gltf.nodes.push({ name:entry.part.name||`N_${idx}`, mesh:mi });
-        gltf.scenes[0].nodes.push(ni);
-      });
-      gltf.buffers[0].byteLength = byteOffset;
-      const jsonRaw = new TextEncoder().encode(JSON.stringify(gltf)), jsonPad = (4 - (jsonRaw.byteLength % 4)) % 4, jsonLen = jsonRaw.byteLength + jsonPad;
-      const totalLen = 12 + 8 + jsonLen + 8 + byteOffset, outBuf = new ArrayBuffer(totalLen), dv = new DataView(outBuf), ob = new Uint8Array(outBuf);
-      dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, totalLen, true);
-      dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4E4F534A, true); ob.set(jsonRaw, 20);
-      for (let i = 0; i < jsonPad; i++) ob[20 + jsonRaw.byteLength + i] = 0x20;
-      const bh = 20 + jsonLen; dv.setUint32(bh, byteOffset, true); dv.setUint32(bh + 4, 0x004E4942, true);
-      let wp = bh + 8; binChunks.forEach(ch => { ob.set(ch, wp); wp += ch.byteLength; });
-      downloadBlob(new Blob([outBuf], { type:'model/gltf-binary' }), `${sanitizeFilename(APP_STATE.currentBlueprint?.objectName)}.glb`);
-      showToast('Файл .GLB сохранён!', 'success');
+        if (!gltf.textures.length) { delete gltf.images; delete gltf.textures; delete gltf.samplers; }
+        if (!gltf.extensionsUsed.length) delete gltf.extensionsUsed;
+        gltf.buffers[0].byteLength = byteOffset;
+        const jsonRaw = new TextEncoder().encode(JSON.stringify(gltf)), jsonPad = (4 - (jsonRaw.byteLength % 4)) % 4, jsonLen = jsonRaw.byteLength + jsonPad;
+        const totalLen = 12 + 8 + jsonLen + 8 + byteOffset, outBuf = new ArrayBuffer(totalLen), dv = new DataView(outBuf), ob = new Uint8Array(outBuf);
+        dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, totalLen, true);
+        dv.setUint32(12, jsonLen, true); dv.setUint32(16, 0x4E4F534A, true); ob.set(jsonRaw, 20);
+        for (let i = 0; i < jsonPad; i++) ob[20 + jsonRaw.byteLength + i] = 0x20;
+        const bh = 20 + jsonLen; dv.setUint32(bh, byteOffset, true); dv.setUint32(bh + 4, 0x004E4942, true);
+        let wp = bh + 8; binChunks.forEach(ch => { ob.set(ch, wp); wp += ch.byteLength; });
+        downloadBlob(new Blob([outBuf], { type: 'model/gltf-binary' }), `${sanitizeFilename(APP_STATE.currentBlueprint?.objectName)}.glb`);
+        const texCount = gltf.textures?.length || 0;
+        showToast(texCount ? `Файл .GLB сохранён (текстур: ${texCount})!` : 'Файл .GLB сохранён!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Не удалось сохранить .GLB: ' + (err.message || 'ошибка'), 'error');
+      }
     }
 
     function exportOBJ() {
@@ -3828,7 +4273,8 @@
       document.getElementById('edit-part-texture').addEventListener('change', (e) => {
         const entry = partEntries[APP_STATE.selectedPartIndex]; if (!entry) return;
         entry.part.materialTexture = e.target.value;
-        entry.originalMaterial.bumpMap = getProceduralBumpTexture(e.target.value);
+        const hasRealMaps = Boolean(entry.originalMaterial.map || entry.originalMaterial.normalMap);
+        entry.originalMaterial.bumpMap = (hasRealMaps && e.target.value === 'smooth') ? null : getProceduralBumpTexture(e.target.value);
         entry.originalMaterial.bumpScale = getBumpScaleForTexture(e.target.value);
         entry.originalMaterial.needsUpdate = true;
       });
@@ -3848,7 +4294,9 @@
       });
       document.getElementById('edit-part-opacity').addEventListener('input', (e) => {
         const entry = partEntries[APP_STATE.selectedPartIndex]; if (!entry) return;
-        const v = parseFloat(e.target.value); entry.originalMaterial.opacity = v; entry.originalMaterial.transparent = v < 0.99;
+        const v = parseFloat(e.target.value);
+        entry.originalMaterial.opacity = v;
+        entry.originalMaterial.transparent = v < 0.99 || Boolean(entry.baseTransparent);
         entry.originalMaterial.needsUpdate = true; entry.mesh.castShadow = v >= 0.99; entry.part.opacity = v;
         document.getElementById('val-opacity').textContent = v.toFixed(2);
       });

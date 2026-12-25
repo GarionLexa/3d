@@ -1,7 +1,11 @@
 {
   "models": [
     {
-      "keywords": ["танк", "броневик", "tank"],
+      "keywords": [
+        "танк",
+        "броневик",
+        "tank"
+      ],
       "blueprint": {
         "objectName": "Боевой 3D-Танк",
         "category": "Техника (База GitHub)",
@@ -9,16 +13,154 @@
         "animationStyle": "showcase",
         "recommendedLighting": "sunset",
         "parts": [
-          {"name":"Бронекорпус","type":"roundedBox","position":{"x":0,"y":0.56,"z":0},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"width":1.6,"height":0.56,"depth":2.8,"bevel":0.07,"color":"#3f6212","materialTexture":"tech_panel","roughness":0.6,"metalness":0.45,"animationRole":"static"},
-          {"name":"Гусеница","type":"roundedBox","mirrorX":true,"position":{"x":0.88,"y":0.34,"z":0},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"width":0.34,"height":0.58,"depth":2.95,"bevel":0.12,"color":"#1e293b","materialTexture":"leather","roughness":0.9,"metalness":0.15,"animationRole":"static"},
-          {"name":"Башня","type":"roundedBox","position":{"x":0,"y":1.06,"z":-0.1},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"width":1.15,"height":0.48,"depth":1.35,"bevel":0.1,"color":"#4d7c0f","materialTexture":"tech_panel","roughness":0.55,"metalness":0.5,"animationRole":"static"},
-          {"name":"Ствол орудия","type":"cylinder","position":{"x":0,"y":1.08,"z":1.35},"rotation":{"x":90,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"radiusTop":0.08,"radiusBottom":0.1,"height":2.0,"color":"#365314","materialTexture":"brushed_metal","roughness":0.35,"metalness":0.8,"animationRole":"static"},
-          {"name":"Люк командира","type":"cylinder","position":{"x":0.22,"y":1.34,"z":-0.25},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"radiusTop":0.22,"radiusBottom":0.24,"height":0.12,"color":"#365314","materialTexture":"brushed_metal","roughness":0.4,"metalness":0.7,"animationRole":"static"}
+          {
+            "name": "Бронекорпус",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.56,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.6,
+            "height": 0.56,
+            "depth": 2.8,
+            "bevel": 0.07,
+            "color": "#3f6212",
+            "materialTexture": "tech_panel",
+            "roughness": 0.6,
+            "metalness": 0.45,
+            "animationRole": "static"
+          },
+          {
+            "name": "Гусеница",
+            "type": "roundedBox",
+            "mirrorX": true,
+            "position": {
+              "x": 0.88,
+              "y": 0.34,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.34,
+            "height": 0.58,
+            "depth": 2.95,
+            "bevel": 0.12,
+            "color": "#1e293b",
+            "materialTexture": "leather",
+            "roughness": 0.9,
+            "metalness": 0.15,
+            "animationRole": "static"
+          },
+          {
+            "name": "Башня",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.06,
+              "z": -0.1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.15,
+            "height": 0.48,
+            "depth": 1.35,
+            "bevel": 0.1,
+            "color": "#4d7c0f",
+            "materialTexture": "tech_panel",
+            "roughness": 0.55,
+            "metalness": 0.5,
+            "animationRole": "static"
+          },
+          {
+            "name": "Ствол орудия",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 1.08,
+              "z": 1.35
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.08,
+            "radiusBottom": 0.1,
+            "height": 2,
+            "color": "#365314",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.35,
+            "metalness": 0.8,
+            "animationRole": "static"
+          },
+          {
+            "name": "Люк командира",
+            "type": "cylinder",
+            "position": {
+              "x": 0.22,
+              "y": 1.34,
+              "z": -0.25
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.22,
+            "radiusBottom": 0.24,
+            "height": 0.12,
+            "color": "#365314",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.4,
+            "metalness": 0.7,
+            "animationRole": "static"
+          }
         ]
       }
     },
     {
-      "keywords": ["вертолёт", "вертолет", "helicopter"],
+      "keywords": [
+        "вертолёт",
+        "вертолет",
+        "helicopter"
+      ],
       "blueprint": {
         "objectName": "3D-Вертолёт",
         "category": "Авиация (База GitHub)",
@@ -26,16 +168,149 @@
         "animationStyle": "float",
         "recommendedLighting": "studio",
         "parts": [
-          {"name":"Кабина","type":"sphere","position":{"x":0,"y":1.0,"z":0.35},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":0.85,"y":0.75,"z":1.35},"radius":0.75,"color":"#2563eb","materialTexture":"smooth","roughness":0.22,"metalness":0.5,"animationRole":"static"},
-          {"name":"Стекло кабины","type":"dome","position":{"x":0,"y":1.04,"z":0.78},"rotation":{"x":72,"y":0,"z":0},"scale":{"x":0.78,"y":0.65,"z":0.72},"radius":0.62,"color":"#0f172a","materialTexture":"smooth","roughness":0.05,"metalness":0.2,"opacity":0.55,"animationRole":"static"},
-          {"name":"Хвостовая балка","type":"cylinder","position":{"x":0,"y":1.05,"z":-1.35},"rotation":{"x":90,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"radiusTop":0.12,"radiusBottom":0.22,"height":2.1,"color":"#1d4ed8","materialTexture":"tech_panel","roughness":0.3,"metalness":0.6,"animationRole":"static"},
-          {"name":"Несущий винт","type":"roundedBox","position":{"x":0,"y":1.78,"z":0.15},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"width":3.2,"height":0.04,"depth":0.18,"bevel":0.01,"color":"#cbd5e1","materialTexture":"carbon","roughness":0.3,"metalness":0.5,"animationRole":"rotate_y"},
-          {"name":"Полоз посадочный","type":"capsule","mirrorX":true,"position":{"x":0.52,"y":0.22,"z":0.3},"rotation":{"x":90,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"radius":0.06,"height":1.95,"color":"#64748b","materialTexture":"brushed_metal","roughness":0.25,"metalness":0.9,"animationRole":"static"}
+          {
+            "name": "Кабина",
+            "type": "sphere",
+            "position": {
+              "x": 0,
+              "y": 1,
+              "z": 0.35
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.85,
+              "y": 0.75,
+              "z": 1.35
+            },
+            "radius": 0.75,
+            "color": "#2563eb",
+            "materialTexture": "smooth",
+            "roughness": 0.22,
+            "metalness": 0.5,
+            "animationRole": "static"
+          },
+          {
+            "name": "Стекло кабины",
+            "type": "dome",
+            "position": {
+              "x": 0,
+              "y": 1.04,
+              "z": 0.78
+            },
+            "rotation": {
+              "x": 72,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.78,
+              "y": 0.65,
+              "z": 0.72
+            },
+            "radius": 0.62,
+            "color": "#0f172a",
+            "materialTexture": "smooth",
+            "roughness": 0.05,
+            "metalness": 0.2,
+            "opacity": 0.55,
+            "animationRole": "static"
+          },
+          {
+            "name": "Хвостовая балка",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 1.05,
+              "z": -1.35
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.12,
+            "radiusBottom": 0.22,
+            "height": 2.1,
+            "color": "#1d4ed8",
+            "materialTexture": "tech_panel",
+            "roughness": 0.3,
+            "metalness": 0.6,
+            "animationRole": "static"
+          },
+          {
+            "name": "Несущий винт",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.78,
+              "z": 0.15
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 3.2,
+            "height": 0.04,
+            "depth": 0.18,
+            "bevel": 0.01,
+            "color": "#cbd5e1",
+            "materialTexture": "carbon",
+            "roughness": 0.3,
+            "metalness": 0.5,
+            "animationRole": "rotate_y"
+          },
+          {
+            "name": "Полоз посадочный",
+            "type": "capsule",
+            "mirrorX": true,
+            "position": {
+              "x": 0.52,
+              "y": 0.22,
+              "z": 0.3
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.06,
+            "height": 1.95,
+            "color": "#64748b",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.25,
+            "metalness": 0.9,
+            "animationRole": "static"
+          }
         ]
       }
     },
     {
-      "keywords": ["мотоцикл", "байк", "мотик", "moto"],
+      "keywords": [
+        "мотоцикл",
+        "байк",
+        "мотик",
+        "moto"
+      ],
       "blueprint": {
         "objectName": "3D-Спортбайк",
         "category": "Транспорт (База GitHub)",
@@ -43,17 +318,179 @@
         "animationStyle": "showcase",
         "recommendedLighting": "neon",
         "parts": [
-          {"name":"Рама и бак","type":"roundedBox","position":{"x":0,"y":0.88,"z":0.05},"rotation":{"x":-12,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"width":0.44,"height":0.42,"depth":1.25,"bevel":0.12,"color":"#dc2626","materialTexture":"smooth","roughness":0.18,"metalness":0.65,"animationRole":"static"},
-          {"name":"Сиденье","type":"roundedBox","position":{"x":0,"y":0.84,"z":-0.55},"rotation":{"x":12,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"width":0.36,"height":0.16,"depth":0.72,"bevel":0.05,"color":"#0f172a","materialTexture":"leather","roughness":0.85,"metalness":0.05,"animationRole":"static"},
-          {"name":"Передняя вилка","type":"cylinder","mirrorX":true,"position":{"x":0.16,"y":0.84,"z":0.74},"rotation":{"x":-28,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"radiusTop":0.04,"radiusBottom":0.04,"height":1.05,"color":"#e2e8f0","materialTexture":"brushed_metal","roughness":0.15,"metalness":0.95,"animationRole":"static"},
-          {"name":"Переднее колесо","type":"torus","position":{"x":0,"y":0.38,"z":0.96},"rotation":{"x":0,"y":90, "z":0},"scale":{"x":1,"y":1,"z":1},"radius":0.3,"tubeRadius":0.1,"color":"#0f172a","materialTexture":"leather","roughness":0.9,"metalness":0.05,"animationRole":"rotate_x"},
-          {"name":"Заднее колесо","type":"torus","position":{"x":0,"y":0.38,"z":-0.88},"rotation":{"x":0,"y":90,"z":0},"scale":{"x":1,"y":1,"z":1},"radius":0.3,"tubeRadius":0.13,"color":"#0f172a","materialTexture":"leather","roughness":0.9,"metalness":0.05,"animationRole":"rotate_x"},
-          {"name":"Фара LED","type":"sphere","position":{"x":0,"y":1.14,"z":0.76},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":0.85,"z":0.7},"radius":0.14,"color":"#e0f2fe","materialTexture":"smooth","roughness":0.1,"metalness":0.2,"emissive":"#38bdf8","emissiveIntensity":1.8,"animationRole":"pulse"}
+          {
+            "name": "Рама и бак",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.88,
+              "z": 0.05
+            },
+            "rotation": {
+              "x": -12,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.44,
+            "height": 0.42,
+            "depth": 1.25,
+            "bevel": 0.12,
+            "color": "#dc2626",
+            "materialTexture": "smooth",
+            "roughness": 0.18,
+            "metalness": 0.65,
+            "animationRole": "static"
+          },
+          {
+            "name": "Сиденье",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.84,
+              "z": -0.55
+            },
+            "rotation": {
+              "x": 12,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.36,
+            "height": 0.16,
+            "depth": 0.72,
+            "bevel": 0.05,
+            "color": "#0f172a",
+            "materialTexture": "leather",
+            "roughness": 0.85,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Передняя вилка",
+            "type": "cylinder",
+            "mirrorX": true,
+            "position": {
+              "x": 0.16,
+              "y": 0.84,
+              "z": 0.74
+            },
+            "rotation": {
+              "x": -28,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.04,
+            "radiusBottom": 0.04,
+            "height": 1.05,
+            "color": "#e2e8f0",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.15,
+            "metalness": 0.95,
+            "animationRole": "static"
+          },
+          {
+            "name": "Переднее колесо",
+            "type": "torus",
+            "position": {
+              "x": 0,
+              "y": 0.38,
+              "z": 0.96
+            },
+            "rotation": {
+              "x": 0,
+              "y": 90,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.3,
+            "tubeRadius": 0.1,
+            "color": "#0f172a",
+            "materialTexture": "leather",
+            "roughness": 0.9,
+            "metalness": 0.05,
+            "animationRole": "rotate_x"
+          },
+          {
+            "name": "Заднее колесо",
+            "type": "torus",
+            "position": {
+              "x": 0,
+              "y": 0.38,
+              "z": -0.88
+            },
+            "rotation": {
+              "x": 0,
+              "y": 90,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.3,
+            "tubeRadius": 0.13,
+            "color": "#0f172a",
+            "materialTexture": "leather",
+            "roughness": 0.9,
+            "metalness": 0.05,
+            "animationRole": "rotate_x"
+          },
+          {
+            "name": "Фара LED",
+            "type": "sphere",
+            "position": {
+              "x": 0,
+              "y": 1.14,
+              "z": 0.76
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 0.85,
+              "z": 0.7
+            },
+            "radius": 0.14,
+            "color": "#e0f2fe",
+            "materialTexture": "smooth",
+            "roughness": 0.1,
+            "metalness": 0.2,
+            "emissive": "#38bdf8",
+            "emissiveIntensity": 1.8,
+            "animationRole": "pulse"
+          }
         ]
       }
     },
     {
-      "keywords": ["лампа", "светильник", "торшер", "lamp"],
+      "keywords": [
+        "лампа",
+        "светильник",
+        "торшер",
+        "lamp"
+      ],
       "blueprint": {
         "objectName": "Дизайнерская 3D-Лампа",
         "category": "Интерьер (База GitHub)",
@@ -61,9 +498,3403 @@
         "animationStyle": "showcase",
         "recommendedLighting": "sunset",
         "parts": [
-          {"name":"Основание","type":"lathe","position":{"x":0,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"profile":[{"r":0.01,"y":0},{"r":0.55,"y":0.03},{"r":0.45,"y":0.16},{"r":0.12,"y":0.26},{"r":0.08,"y":1.45}],"color":"#1e293b","materialTexture":"brushed_metal","roughness":0.25,"metalness":0.85,"animationRole":"static"},
-          {"name":"Полый абажур","type":"lathe","position":{"x":0,"y":1.2,"z":0},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1},"profile":[{"r":0.72,"y":0},{"r":0.42,"y":0.75},{"r":0.38,"y":0.75},{"r":0.68,"y":0}],"color":"#fef3c7","materialTexture":"fabric","roughness":0.7,"metalness":0.05,"animationRole":"static"},
-          {"name":"Лампочка","type":"sphere","position":{"x":0,"y":1.48,"z":0},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1.15,"z":1},"radius":0.18,"color":"#fef08a","materialTexture":"smooth","roughness":0.1,"metalness":0.1,"emissive":"#fbbf24","emissiveIntensity":2.0,"animationRole":"pulse"}
+          {
+            "name": "Основание",
+            "type": "lathe",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "profile": [
+              {
+                "r": 0.01,
+                "y": 0
+              },
+              {
+                "r": 0.55,
+                "y": 0.03
+              },
+              {
+                "r": 0.45,
+                "y": 0.16
+              },
+              {
+                "r": 0.12,
+                "y": 0.26
+              },
+              {
+                "r": 0.08,
+                "y": 1.45
+              }
+            ],
+            "color": "#1e293b",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.25,
+            "metalness": 0.85,
+            "animationRole": "static"
+          },
+          {
+            "name": "Полый абажур",
+            "type": "lathe",
+            "position": {
+              "x": 0,
+              "y": 1.2,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "profile": [
+              {
+                "r": 0.72,
+                "y": 0
+              },
+              {
+                "r": 0.42,
+                "y": 0.75
+              },
+              {
+                "r": 0.38,
+                "y": 0.75
+              },
+              {
+                "r": 0.68,
+                "y": 0
+              }
+            ],
+            "color": "#fef3c7",
+            "materialTexture": "fabric",
+            "roughness": 0.7,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Лампочка",
+            "type": "sphere",
+            "position": {
+              "x": 0,
+              "y": 1.48,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1.15,
+              "z": 1
+            },
+            "radius": 0.18,
+            "color": "#fef08a",
+            "materialTexture": "smooth",
+            "roughness": 0.1,
+            "metalness": 0.1,
+            "emissive": "#fbbf24",
+            "emissiveIntensity": 2,
+            "animationRole": "pulse"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "дом",
+        "домик",
+        "коттедж",
+        "изба",
+        "house",
+        "home"
+      ],
+      "exclude": [
+        "домино",
+        "домен"
+      ],
+      "blueprint": {
+        "objectName": "Уютный 3D-Дом",
+        "category": "Архитектура (Офлайн-база)",
+        "analysisNotes": "Дом с двускатной крышей, трубой, крыльцом, дверью и светящимися окнами.",
+        "animationStyle": "showcase",
+        "recommendedLighting": "sunset",
+        "parts": [
+          {
+            "name": "Стены дома",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.15,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 3,
+            "height": 1.7,
+            "depth": 2.2,
+            "bevel": 0.05,
+            "color": "#f1e3c8",
+            "materialTexture": "fabric",
+            "roughness": 0.78,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Фундамент",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.15,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 3.3,
+            "height": 0.3,
+            "depth": 2.5,
+            "bevel": 0.04,
+            "color": "#64748b",
+            "materialTexture": "marble",
+            "roughness": 0.8,
+            "metalness": 0.1,
+            "animationRole": "static"
+          },
+          {
+            "name": "Скат крыши",
+            "type": "roundedBox",
+            "position": {
+              "x": -0.82,
+              "y": 2.35,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 32
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 1.95,
+            "height": 0.12,
+            "depth": 2.6,
+            "bevel": 0.03,
+            "color": "#b91c1c",
+            "materialTexture": "smooth",
+            "roughness": 0.55,
+            "metalness": 0.2,
+            "animationRole": "static"
+          },
+          {
+            "name": "Конёк крыши",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 2.9,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.18,
+            "height": 0.16,
+            "depth": 2.66,
+            "bevel": 0.05,
+            "color": "#7f1d1d",
+            "materialTexture": "smooth",
+            "roughness": 0.5,
+            "metalness": 0.25,
+            "animationRole": "static"
+          },
+          {
+            "name": "Печная труба",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.78,
+              "y": 2.72,
+              "z": -0.45
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.32,
+            "height": 0.95,
+            "depth": 0.32,
+            "bevel": 0.03,
+            "color": "#78716c",
+            "materialTexture": "marble",
+            "roughness": 0.8,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Дверь",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.85,
+              "z": 1.12
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.52,
+            "height": 1.05,
+            "depth": 0.1,
+            "bevel": 0.03,
+            "color": "#7c2d12",
+            "materialTexture": "wood",
+            "roughness": 0.5,
+            "metalness": 0.08,
+            "animationRole": "static"
+          },
+          {
+            "name": "Дверная ручка",
+            "type": "sphere",
+            "position": {
+              "x": 0.17,
+              "y": 0.85,
+              "z": 1.18
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.05,
+            "color": "#eab308",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.2,
+            "metalness": 0.95,
+            "animationRole": "static"
+          },
+          {
+            "name": "Окно",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.95,
+              "y": 1.45,
+              "z": 1.12
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 0.55,
+            "height": 0.55,
+            "depth": 0.08,
+            "bevel": 0.02,
+            "color": "#38bdf8",
+            "materialTexture": "smooth",
+            "roughness": 0.08,
+            "metalness": 0.35,
+            "emissive": "#0ea5e9",
+            "emissiveIntensity": 0.45,
+            "animationRole": "static"
+          },
+          {
+            "name": "Козырёк над дверью",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.48,
+              "z": 1.35
+            },
+            "rotation": {
+              "x": 16,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.95,
+            "height": 0.1,
+            "depth": 0.55,
+            "bevel": 0.02,
+            "color": "#7f1d1d",
+            "materialTexture": "smooth",
+            "roughness": 0.5,
+            "metalness": 0.2,
+            "animationRole": "static"
+          },
+          {
+            "name": "Крыльцо",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.09,
+              "z": 1.55
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.25,
+            "height": 0.18,
+            "depth": 0.65,
+            "bevel": 0.03,
+            "color": "#94a3b8",
+            "materialTexture": "marble",
+            "roughness": 0.75,
+            "metalness": 0.1,
+            "animationRole": "static"
+          },
+          {
+            "name": "Труба-домик над окном",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.95,
+              "y": 1.76,
+              "z": 1.14
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 0.64,
+            "height": 0.07,
+            "depth": 0.16,
+            "bevel": 0.02,
+            "color": "#f8fafc",
+            "materialTexture": "smooth",
+            "roughness": 0.6,
+            "metalness": 0.05,
+            "animationRole": "static"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "замок",
+        "крепость",
+        "castle",
+        "fortress"
+      ],
+      "exclude": [
+        "замочек",
+        "замковый"
+      ],
+      "blueprint": {
+        "objectName": "Средневековый 3D-Замок",
+        "category": "Архитектура (Офлайн-база)",
+        "analysisNotes": "Каменный замок с донжоном, четырьмя сторожевыми башнями, зубцами, воротами и флагом.",
+        "animationStyle": "showcase",
+        "recommendedLighting": "sunset",
+        "parts": [
+          {
+            "name": "Главная башня (донжон)",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 1.3,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.95,
+            "radiusBottom": 1.1,
+            "height": 2.6,
+            "color": "#cbd5e1",
+            "materialTexture": "marble",
+            "roughness": 0.82,
+            "metalness": 0.06,
+            "animationRole": "static"
+          },
+          {
+            "name": "Зубчатый пояс донжона",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 2.68,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 1.05,
+            "radiusBottom": 1.05,
+            "height": 0.3,
+            "color": "#94a3b8",
+            "materialTexture": "marble",
+            "roughness": 0.8,
+            "metalness": 0.08,
+            "animationRole": "static"
+          },
+          {
+            "name": "Крыша донжона",
+            "type": "cone",
+            "position": {
+              "x": 0,
+              "y": 3.35,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 1.1,
+            "height": 1.15,
+            "color": "#1e40af",
+            "materialTexture": "smooth",
+            "roughness": 0.45,
+            "metalness": 0.3,
+            "animationRole": "static"
+          },
+          {
+            "name": "Флагшток",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 4.25,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.035,
+            "radiusBottom": 0.035,
+            "height": 0.95,
+            "color": "#e2e8f0",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.25,
+            "metalness": 0.9,
+            "animationRole": "static"
+          },
+          {
+            "name": "Флаг",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.3,
+              "y": 4.5,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.58,
+            "height": 0.34,
+            "depth": 0.04,
+            "bevel": 0.01,
+            "color": "#dc2626",
+            "materialTexture": "fabric",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "animationRole": "swing"
+          },
+          {
+            "name": "Сторожевая башня (передняя)",
+            "type": "cylinder",
+            "position": {
+              "x": 1.45,
+              "y": 1.05,
+              "z": 1.05
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.4,
+            "radiusBottom": 0.5,
+            "height": 2.1,
+            "color": "#e2e8f0",
+            "materialTexture": "marble",
+            "roughness": 0.82,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Крыша передней башни",
+            "type": "cone",
+            "position": {
+              "x": 1.45,
+              "y": 2.45,
+              "z": 1.05
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.58,
+            "height": 0.72,
+            "color": "#1d4ed8",
+            "materialTexture": "smooth",
+            "roughness": 0.42,
+            "metalness": 0.3,
+            "animationRole": "static"
+          },
+          {
+            "name": "Сторожевая башня (задняя)",
+            "type": "cylinder",
+            "position": {
+              "x": 1.45,
+              "y": 1.05,
+              "z": -1.05
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.4,
+            "radiusBottom": 0.5,
+            "height": 2.1,
+            "color": "#e2e8f0",
+            "materialTexture": "marble",
+            "roughness": 0.82,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Крыша задней башни",
+            "type": "cone",
+            "position": {
+              "x": 1.45,
+              "y": 2.45,
+              "z": -1.05
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.58,
+            "height": 0.72,
+            "color": "#1d4ed8",
+            "materialTexture": "smooth",
+            "roughness": 0.42,
+            "metalness": 0.3,
+            "animationRole": "static"
+          },
+          {
+            "name": "Крепостная стена",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.6,
+              "z": 1.12
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 2.9,
+            "height": 1.2,
+            "depth": 0.36,
+            "bevel": 0.04,
+            "color": "#cbd5e1",
+            "materialTexture": "marble",
+            "roughness": 0.84,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Задняя стена",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.6,
+              "z": -1.12
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 2.9,
+            "height": 1.2,
+            "depth": 0.36,
+            "bevel": 0.04,
+            "color": "#cbd5e1",
+            "materialTexture": "marble",
+            "roughness": 0.84,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Боковая стена",
+            "type": "roundedBox",
+            "position": {
+              "x": 1.45,
+              "y": 0.6,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 0.36,
+            "height": 1.2,
+            "depth": 1.9,
+            "bevel": 0.04,
+            "color": "#cbd5e1",
+            "materialTexture": "marble",
+            "roughness": 0.84,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Ворота замка",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.55,
+              "z": 1.32
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.88,
+            "height": 0.98,
+            "depth": 0.12,
+            "bevel": 0.09,
+            "color": "#451a03",
+            "materialTexture": "wood",
+            "roughness": 0.6,
+            "metalness": 0.1,
+            "animationRole": "static"
+          },
+          {
+            "name": "Подъёмный мост",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.08,
+              "z": 1.78
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.05,
+            "height": 0.12,
+            "depth": 0.85,
+            "bevel": 0.02,
+            "color": "#92400e",
+            "materialTexture": "wood",
+            "roughness": 0.65,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Факел у ворот",
+            "type": "sphere",
+            "position": {
+              "x": 0.62,
+              "y": 1.18,
+              "z": 1.34
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.1,
+            "color": "#fdba74",
+            "materialTexture": "smooth",
+            "roughness": 0.2,
+            "metalness": 0.05,
+            "emissive": "#f97316",
+            "emissiveIntensity": 1.6,
+            "animationRole": "pulse"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "корабль",
+        "парусник",
+        "лодка",
+        "яхта",
+        "ship",
+        "sailboat",
+        "yacht"
+      ],
+      "exclude": [
+        "космическ",
+        "космос",
+        "space",
+        "звездн",
+        "истребител"
+      ],
+      "blueprint": {
+        "objectName": "3D-Парусный Корабль",
+        "category": "Транспорт (Офлайн-база)",
+        "analysisNotes": "Деревянный парусник с корпусом-выдавливанием, мачтой, двумя парусами, бушпритом и флагом.",
+        "animationStyle": "float",
+        "recommendedLighting": "sunset",
+        "parts": [
+          {
+            "name": "Корпус корабля",
+            "type": "extrude",
+            "position": {
+              "x": 0,
+              "y": 0.2,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 90,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "points": [
+              {
+                "x": -1.7,
+                "y": 0.85
+              },
+              {
+                "x": -1.55,
+                "y": 0.08
+              },
+              {
+                "x": 0.9,
+                "y": 0
+              },
+              {
+                "x": 1.55,
+                "y": 0.22
+              },
+              {
+                "x": 1.98,
+                "y": 0.85
+              }
+            ],
+            "depth": 1.05,
+            "bevel": 0.06,
+            "color": "#7c2d12",
+            "materialTexture": "wood",
+            "roughness": 0.55,
+            "metalness": 0.08,
+            "animationRole": "static"
+          },
+          {
+            "name": "Палуба",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.96,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 2.95,
+            "height": 0.1,
+            "depth": 0.92,
+            "bevel": 0.02,
+            "color": "#a16207",
+            "materialTexture": "wood",
+            "roughness": 0.55,
+            "metalness": 0.08,
+            "animationRole": "static"
+          },
+          {
+            "name": "Кормовая каюта",
+            "type": "roundedBox",
+            "position": {
+              "x": -1.05,
+              "y": 1.3,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.95,
+            "height": 0.58,
+            "depth": 0.82,
+            "bevel": 0.05,
+            "color": "#92400e",
+            "materialTexture": "wood",
+            "roughness": 0.5,
+            "metalness": 0.1,
+            "animationRole": "static"
+          },
+          {
+            "name": "Окно каюты",
+            "type": "roundedBox",
+            "position": {
+              "x": -1.05,
+              "y": 1.36,
+              "z": 0.43
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.42,
+            "height": 0.2,
+            "depth": 0.05,
+            "bevel": 0.02,
+            "color": "#fde68a",
+            "materialTexture": "smooth",
+            "roughness": 0.15,
+            "metalness": 0.1,
+            "emissive": "#fbbf24",
+            "emissiveIntensity": 0.9,
+            "animationRole": "pulse"
+          },
+          {
+            "name": "Мачта",
+            "type": "cylinder",
+            "position": {
+              "x": 0.15,
+              "y": 2.65,
+              "z": 0.05
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.055,
+            "radiusBottom": 0.08,
+            "height": 3.3,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.6,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Рей",
+            "type": "cylinder",
+            "position": {
+              "x": 0.15,
+              "y": 3.45,
+              "z": 0.08
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 90
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.045,
+            "radiusBottom": 0.045,
+            "height": 1.85,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.6,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Верхний парус",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.15,
+              "y": 2.98,
+              "z": 0.1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.62,
+            "height": 0.78,
+            "depth": 0.05,
+            "bevel": 0.04,
+            "color": "#f8fafc",
+            "materialTexture": "fabric",
+            "roughness": 0.82,
+            "metalness": 0.03,
+            "animationRole": "static"
+          },
+          {
+            "name": "Нижний парус",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.15,
+              "y": 2.02,
+              "z": 0.1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.95,
+            "height": 0.95,
+            "depth": 0.06,
+            "bevel": 0.05,
+            "color": "#f1f5f9",
+            "materialTexture": "fabric",
+            "roughness": 0.82,
+            "metalness": 0.03,
+            "animationRole": "static"
+          },
+          {
+            "name": "Бушприт",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 1.42,
+              "z": 1.55
+            },
+            "rotation": {
+              "x": 72,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.045,
+            "radiusBottom": 0.07,
+            "height": 1.35,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.6,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Флаг на мачте",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.42,
+              "y": 4.15,
+              "z": 0.05
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.54,
+            "height": 0.3,
+            "depth": 0.04,
+            "bevel": 0.01,
+            "color": "#dc2626",
+            "materialTexture": "fabric",
+            "roughness": 0.75,
+            "metalness": 0.03,
+            "animationRole": "swing"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "самолёт",
+        "самолет",
+        "лайнер",
+        "авиалайнер",
+        "airplane",
+        "airliner",
+        "plane"
+      ],
+      "exclude": [
+        "космическ",
+        "истребител",
+        "fighter",
+        "бумажн",
+        "вертолёт",
+        "вертолет",
+        "дрон"
+      ],
+      "blueprint": {
+        "objectName": "3D-Пассажирский Самолёт",
+        "category": "Авиация (Офлайн-база)",
+        "analysisNotes": "Авиалайнер с фюзеляжем, стреловидными крыльями, двумя двигателями, килем и шасси.",
+        "animationStyle": "float",
+        "recommendedLighting": "studio",
+        "parts": [
+          {
+            "name": "Фюзеляж",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.95,
+              "z": -0.1
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.33,
+            "radiusBottom": 0.43,
+            "height": 3.4,
+            "color": "#f8fafc",
+            "materialTexture": "smooth",
+            "roughness": 0.24,
+            "metalness": 0.55,
+            "animationRole": "static"
+          },
+          {
+            "name": "Носовой обтекатель",
+            "type": "sphere",
+            "position": {
+              "x": 0,
+              "y": 0.95,
+              "z": 1.62
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 0.82,
+              "y": 0.82,
+              "z": 1.25
+            },
+            "radius": 0.4,
+            "color": "#f8fafc",
+            "materialTexture": "smooth",
+            "roughness": 0.22,
+            "metalness": 0.55,
+            "animationRole": "static"
+          },
+          {
+            "name": "Остекление кабины",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.14,
+              "z": 1.72
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.44,
+            "height": 0.18,
+            "depth": 0.32,
+            "bevel": 0.05,
+            "color": "#0f172a",
+            "materialTexture": "smooth",
+            "roughness": 0.06,
+            "metalness": 0.35,
+            "opacity": 0.85,
+            "animationRole": "static"
+          },
+          {
+            "name": "Крыло",
+            "type": "roundedBox",
+            "position": {
+              "x": 1.02,
+              "y": 0.92,
+              "z": 0.02
+            },
+            "rotation": {
+              "x": 0,
+              "y": 22,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 2.15,
+            "height": 0.07,
+            "depth": 0.64,
+            "bevel": 0.03,
+            "color": "#1d4ed8",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.5,
+            "animationRole": "static"
+          },
+          {
+            "name": "Двигатель",
+            "type": "cylinder",
+            "position": {
+              "x": 0.92,
+              "y": 0.64,
+              "z": 0.16
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.22,
+            "radiusBottom": 0.24,
+            "height": 0.72,
+            "color": "#334155",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.3,
+            "metalness": 0.8,
+            "animationRole": "static"
+          },
+          {
+            "name": "Вентилятор двигателя",
+            "type": "cylinder",
+            "position": {
+              "x": 0.92,
+              "y": 0.64,
+              "z": 0.54
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.2,
+            "radiusBottom": 0.2,
+            "height": 0.06,
+            "color": "#cbd5e1",
+            "materialTexture": "smooth",
+            "roughness": 0.2,
+            "metalness": 0.7,
+            "animationRole": "rotate_z"
+          },
+          {
+            "name": "Киль",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.62,
+              "z": -1.52
+            },
+            "rotation": {
+              "x": -18,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.09,
+            "height": 1.05,
+            "depth": 0.62,
+            "bevel": 0.03,
+            "color": "#1d4ed8",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.5,
+            "animationRole": "static"
+          },
+          {
+            "name": "Горизонтальный стабилизатор",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.5,
+              "y": 1.06,
+              "z": -1.6
+            },
+            "rotation": {
+              "x": 0,
+              "y": 16,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 1,
+            "height": 0.06,
+            "depth": 0.42,
+            "bevel": 0.03,
+            "color": "#1d4ed8",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.5,
+            "animationRole": "static"
+          },
+          {
+            "name": "Полоса иллюминаторов",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.36,
+              "y": 1.02,
+              "z": -0.25
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 0.05,
+            "height": 0.07,
+            "depth": 2.1,
+            "bevel": 0.01,
+            "color": "#bfdbfe",
+            "materialTexture": "smooth",
+            "roughness": 0.1,
+            "metalness": 0.2,
+            "emissive": "#93c5fd",
+            "emissiveIntensity": 0.35,
+            "animationRole": "static"
+          },
+          {
+            "name": "Стойка шасси",
+            "type": "cylinder",
+            "position": {
+              "x": 0.42,
+              "y": 0.4,
+              "z": 0.55
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.055,
+            "radiusBottom": 0.055,
+            "height": 0.78,
+            "color": "#334155",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.35,
+            "metalness": 0.8,
+            "animationRole": "static"
+          },
+          {
+            "name": "Колесо шасси",
+            "type": "torus",
+            "position": {
+              "x": 0.42,
+              "y": 0.13,
+              "z": 0.55
+            },
+            "rotation": {
+              "x": 0,
+              "y": 90,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.15,
+            "tubeRadius": 0.07,
+            "color": "#0f172a",
+            "materialTexture": "leather",
+            "roughness": 0.9,
+            "metalness": 0.05,
+            "animationRole": "rotate_x"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "робот",
+        "дроид",
+        "robot",
+        "droid"
+      ],
+      "exclude": [
+        "робот-пылесос",
+        "пылесос"
+      ],
+      "blueprint": {
+        "objectName": "3D-Робот-Андроид",
+        "category": "Персонажи (Офлайн-база)",
+        "analysisNotes": "Металлический робот с визором, светящимся реактором, антенной, манипуляторами и крепкими ногами.",
+        "animationStyle": "bob",
+        "recommendedLighting": "neon",
+        "parts": [
+          {
+            "name": "Корпус робота",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.62,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.15,
+            "height": 1.25,
+            "depth": 0.72,
+            "bevel": 0.12,
+            "color": "#cbd5e1",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.34,
+            "metalness": 0.78,
+            "animationRole": "static"
+          },
+          {
+            "name": "Нагрудная панель",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.76,
+              "z": 0.37
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.72,
+            "height": 0.56,
+            "depth": 0.08,
+            "bevel": 0.04,
+            "color": "#1e293b",
+            "materialTexture": "smooth",
+            "roughness": 0.35,
+            "metalness": 0.5,
+            "animationRole": "static"
+          },
+          {
+            "name": "Энергоядро",
+            "type": "sphere",
+            "position": {
+              "x": 0,
+              "y": 1.78,
+              "z": 0.45
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.17,
+            "color": "#38bdf8",
+            "materialTexture": "smooth",
+            "roughness": 0.1,
+            "metalness": 0.2,
+            "emissive": "#0ea5e9",
+            "emissiveIntensity": 2,
+            "animationRole": "pulse"
+          },
+          {
+            "name": "Голова робота",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 2.64,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.86,
+            "height": 0.62,
+            "depth": 0.68,
+            "bevel": 0.1,
+            "color": "#e2e8f0",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.3,
+            "metalness": 0.72,
+            "animationRole": "static"
+          },
+          {
+            "name": "Визор (глаза)",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 2.7,
+              "z": 0.34
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.64,
+            "height": 0.17,
+            "depth": 0.1,
+            "bevel": 0.05,
+            "color": "#0f172a",
+            "materialTexture": "smooth",
+            "roughness": 0.12,
+            "metalness": 0.4,
+            "emissive": "#22d3ee",
+            "emissiveIntensity": 1.8,
+            "animationRole": "pulse"
+          },
+          {
+            "name": "Антенна",
+            "type": "cylinder",
+            "position": {
+              "x": 0.25,
+              "y": 3.13,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.03,
+            "radiusBottom": 0.035,
+            "height": 0.4,
+            "color": "#94a3b8",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.25,
+            "metalness": 0.9,
+            "animationRole": "static"
+          },
+          {
+            "name": "Огонёк антенны",
+            "type": "sphere",
+            "position": {
+              "x": 0.25,
+              "y": 3.36,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.075,
+            "color": "#ef4444",
+            "materialTexture": "smooth",
+            "roughness": 0.15,
+            "metalness": 0.1,
+            "emissive": "#ef4444",
+            "emissiveIntensity": 1.6,
+            "animationRole": "pulse"
+          },
+          {
+            "name": "Наплечник",
+            "type": "sphere",
+            "position": {
+              "x": 0.72,
+              "y": 2.22,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1.1,
+              "y": 0.75,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.3,
+            "color": "#b91c1c",
+            "materialTexture": "smooth",
+            "roughness": 0.28,
+            "metalness": 0.65,
+            "animationRole": "static"
+          },
+          {
+            "name": "Плечо",
+            "type": "sphere",
+            "position": {
+              "x": 0.77,
+              "y": 2.06,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.22,
+            "color": "#94a3b8",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.3,
+            "metalness": 0.8,
+            "animationRole": "static"
+          },
+          {
+            "name": "Рука-манипулятор",
+            "type": "capsule",
+            "position": {
+              "x": 0.93,
+              "y": 1.42,
+              "z": 0.02
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.14,
+            "height": 0.86,
+            "color": "#64748b",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.32,
+            "metalness": 0.8,
+            "animationRole": "static"
+          },
+          {
+            "name": "Кисть-захват",
+            "type": "sphere",
+            "position": {
+              "x": 0.93,
+              "y": 0.86,
+              "z": 0.06
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.17,
+            "color": "#38bdf8",
+            "materialTexture": "smooth",
+            "roughness": 0.25,
+            "metalness": 0.6,
+            "animationRole": "static"
+          },
+          {
+            "name": "Нога",
+            "type": "capsule",
+            "position": {
+              "x": 0.33,
+              "y": 0.44,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.18,
+            "height": 0.88,
+            "color": "#475569",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.36,
+            "metalness": 0.78,
+            "animationRole": "static"
+          },
+          {
+            "name": "Ступня",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.33,
+              "y": 0.09,
+              "z": 0.12
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 0.38,
+            "height": 0.17,
+            "depth": 0.58,
+            "bevel": 0.05,
+            "color": "#1e293b",
+            "materialTexture": "carbon",
+            "roughness": 0.5,
+            "metalness": 0.4,
+            "animationRole": "static"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "дерево",
+        "ёлка",
+        "елка",
+        "ель",
+        "сосна",
+        "tree",
+        "pine",
+        "fir"
+      ],
+      "exclude": [
+        "деревянн",
+        "древес",
+        "деревн"
+      ],
+      "blueprint": {
+        "objectName": "3D-Хвойное Дерево",
+        "category": "Природа (Офлайн-база)",
+        "analysisNotes": "Дерево с мощным стволом, тремя ярусами хвои, макушкой и травяной поляной.",
+        "animationStyle": "sway",
+        "recommendedLighting": "sunset",
+        "parts": [
+          {
+            "name": "Ствол",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.95,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.2,
+            "radiusBottom": 0.34,
+            "height": 1.9,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.86,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Хвоя (нижний ярус)",
+            "type": "cone",
+            "position": {
+              "x": 0,
+              "y": 2.2,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 1.36,
+            "height": 1.6,
+            "color": "#166534",
+            "materialTexture": "fabric",
+            "roughness": 0.82,
+            "metalness": 0.03,
+            "animationRole": "swing"
+          },
+          {
+            "name": "Хвоя (средний ярус)",
+            "type": "cone",
+            "position": {
+              "x": 0,
+              "y": 2.98,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 1.06,
+            "height": 1.42,
+            "color": "#15803d",
+            "materialTexture": "fabric",
+            "roughness": 0.82,
+            "metalness": 0.03,
+            "animationRole": "swing"
+          },
+          {
+            "name": "Хвоя (верхний ярус)",
+            "type": "cone",
+            "position": {
+              "x": 0,
+              "y": 3.68,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.76,
+            "height": 1.28,
+            "color": "#16a34a",
+            "materialTexture": "fabric",
+            "roughness": 0.82,
+            "metalness": 0.03,
+            "animationRole": "swing"
+          },
+          {
+            "name": "Макушка",
+            "type": "sphere",
+            "position": {
+              "x": 0,
+              "y": 4.34,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.42,
+            "color": "#22c55e",
+            "materialTexture": "fabric",
+            "roughness": 0.8,
+            "metalness": 0.03,
+            "animationRole": "swing"
+          },
+          {
+            "name": "Поляна",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.07,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 1,
+            "radiusBottom": 1.25,
+            "height": 0.14,
+            "color": "#4d7c0f",
+            "materialTexture": "fabric",
+            "roughness": 0.92,
+            "metalness": 0.02,
+            "animationRole": "static"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "цветок",
+        "цветы",
+        "роза",
+        "тюльпан",
+        "ромашка",
+        "flower",
+        "rose",
+        "tulip"
+      ],
+      "exclude": [
+        "цвета",
+        "цветной",
+        "цвести"
+      ],
+      "blueprint": {
+        "objectName": "3D-Цветок",
+        "category": "Природа (Офлайн-база)",
+        "analysisNotes": "Цветок на стебле с двумя листьями, чашечкой, объёмными лепестками и жёлтой сердцевиной.",
+        "animationStyle": "sway",
+        "recommendedLighting": "bright",
+        "parts": [
+          {
+            "name": "Стебель",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.82,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.055,
+            "radiusBottom": 0.07,
+            "height": 1.64,
+            "color": "#16a34a",
+            "materialTexture": "smooth",
+            "roughness": 0.55,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Лист",
+            "type": "sphere",
+            "position": {
+              "x": 0.3,
+              "y": 0.78,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 28
+            },
+            "scale": {
+              "x": 1.25,
+              "y": 0.16,
+              "z": 0.55
+            },
+            "mirrorX": true,
+            "radius": 0.34,
+            "color": "#22c55e",
+            "materialTexture": "smooth",
+            "roughness": 0.58,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Чашечка",
+            "type": "cone",
+            "position": {
+              "x": 0,
+              "y": 1.66,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.33,
+            "height": 0.44,
+            "color": "#15803d",
+            "materialTexture": "smooth",
+            "roughness": 0.6,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Лепестки (основа)",
+            "type": "sphere",
+            "position": {
+              "x": 0,
+              "y": 2.02,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1.28,
+              "y": 0.46,
+              "z": 1.28
+            },
+            "radius": 0.5,
+            "color": "#db2777",
+            "materialTexture": "fabric",
+            "roughness": 0.55,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Лепестки (кольцо)",
+            "type": "torus",
+            "position": {
+              "x": 0,
+              "y": 2.14,
+              "z": 0
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.37,
+            "tubeRadius": 0.19,
+            "color": "#f472b6",
+            "materialTexture": "fabric",
+            "roughness": 0.5,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Сердцевина",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 2.3,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.2,
+            "radiusBottom": 0.22,
+            "height": 0.14,
+            "color": "#facc15",
+            "materialTexture": "smooth",
+            "roughness": 0.45,
+            "metalness": 0.05,
+            "emissive": "#fbbf24",
+            "emissiveIntensity": 0.3,
+            "animationRole": "static"
+          },
+          {
+            "name": "Земля",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.05,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.42,
+            "radiusBottom": 0.48,
+            "height": 0.1,
+            "color": "#4d7c0f",
+            "materialTexture": "fabric",
+            "roughness": 0.92,
+            "metalness": 0.02,
+            "animationRole": "static"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "стол",
+        "столик",
+        "обеденный стол",
+        "table",
+        "desk"
+      ],
+      "exclude": [
+        "столб",
+        "столиц",
+        "столкн"
+      ],
+      "blueprint": {
+        "objectName": "3D-Обеденный Стол",
+        "category": "Мебель (Офлайн-база)",
+        "analysisNotes": "Деревянный стол со столешницей, царгой и четырьмя точёными ножками.",
+        "animationStyle": "showcase",
+        "recommendedLighting": "bright",
+        "parts": [
+          {
+            "name": "Столешница",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.06,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 2.2,
+            "height": 0.14,
+            "depth": 1.2,
+            "bevel": 0.05,
+            "color": "#92400e",
+            "materialTexture": "wood",
+            "roughness": 0.42,
+            "metalness": 0.06,
+            "animationRole": "static"
+          },
+          {
+            "name": "Царга",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.9,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1.75,
+            "height": 0.2,
+            "depth": 0.82,
+            "bevel": 0.03,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.5,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Ножка (передняя)",
+            "type": "cylinder",
+            "position": {
+              "x": 0.9,
+              "y": 0.5,
+              "z": 0.45
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.075,
+            "radiusBottom": 0.055,
+            "height": 1,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.48,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Ножка (задняя)",
+            "type": "cylinder",
+            "position": {
+              "x": 0.9,
+              "y": 0.5,
+              "z": -0.45
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.075,
+            "radiusBottom": 0.055,
+            "height": 1,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.48,
+            "metalness": 0.05,
+            "animationRole": "static"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "стул",
+        "табурет",
+        "кресло",
+        "chair",
+        "stool"
+      ],
+      "exclude": [
+        "стульчик для"
+      ],
+      "blueprint": {
+        "objectName": "3D-Стул с Мягкой Спинкой",
+        "category": "Мебель (Офлайн-база)",
+        "analysisNotes": "Стул с деревянным каркасом, мягким сиденьем и спинкой, четырьмя ножками.",
+        "animationStyle": "showcase",
+        "recommendedLighting": "bright",
+        "parts": [
+          {
+            "name": "Каркас сиденья",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.96,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1,
+            "height": 0.14,
+            "depth": 1,
+            "bevel": 0.05,
+            "color": "#92400e",
+            "materialTexture": "wood",
+            "roughness": 0.45,
+            "metalness": 0.06,
+            "animationRole": "static"
+          },
+          {
+            "name": "Мягкое сиденье",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.07,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.86,
+            "height": 0.12,
+            "depth": 0.86,
+            "bevel": 0.05,
+            "color": "#1d4ed8",
+            "materialTexture": "fabric",
+            "roughness": 0.86,
+            "metalness": 0.03,
+            "animationRole": "static"
+          },
+          {
+            "name": "Спинка",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.72,
+              "z": -0.43
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 1,
+            "height": 1.05,
+            "depth": 0.12,
+            "bevel": 0.05,
+            "color": "#92400e",
+            "materialTexture": "wood",
+            "roughness": 0.45,
+            "metalness": 0.06,
+            "animationRole": "static"
+          },
+          {
+            "name": "Мягкая спинка",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 1.72,
+              "z": -0.36
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.82,
+            "height": 0.84,
+            "depth": 0.09,
+            "bevel": 0.05,
+            "color": "#1d4ed8",
+            "materialTexture": "fabric",
+            "roughness": 0.86,
+            "metalness": 0.03,
+            "animationRole": "static"
+          },
+          {
+            "name": "Ножка (передняя)",
+            "type": "cylinder",
+            "position": {
+              "x": 0.4,
+              "y": 0.45,
+              "z": 0.4
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.06,
+            "radiusBottom": 0.045,
+            "height": 0.9,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.5,
+            "metalness": 0.05,
+            "animationRole": "static"
+          },
+          {
+            "name": "Ножка (задняя)",
+            "type": "cylinder",
+            "position": {
+              "x": 0.4,
+              "y": 0.45,
+              "z": -0.4
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.06,
+            "radiusBottom": 0.045,
+            "height": 0.9,
+            "color": "#78350f",
+            "materialTexture": "wood",
+            "roughness": 0.5,
+            "metalness": 0.05,
+            "animationRole": "static"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "фонарь",
+        "фонарик",
+        "прожектор",
+        "факел",
+        "lantern",
+        "flashlight",
+        "torch"
+      ],
+      "exclude": [
+        "фонарь задн",
+        "фары"
+      ],
+      "blueprint": {
+        "objectName": "3D-Уличный Фонарь",
+        "category": "Интерьер (Офлайн-база)",
+        "analysisNotes": "Уличный фонарь на литой опоре с изогнутым кронштейном, плафоном и тёплым светящимся стеклом.",
+        "animationStyle": "showcase",
+        "recommendedLighting": "neon",
+        "parts": [
+          {
+            "name": "Основание фонаря",
+            "type": "lathe",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "profile": [
+              {
+                "r": 0.01,
+                "y": 0
+              },
+              {
+                "r": 0.44,
+                "y": 0.02
+              },
+              {
+                "r": 0.42,
+                "y": 0.13
+              },
+              {
+                "r": 0.22,
+                "y": 0.27
+              },
+              {
+                "r": 0.16,
+                "y": 0.38
+              }
+            ],
+            "color": "#1e293b",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.4,
+            "metalness": 0.82,
+            "animationRole": "static"
+          },
+          {
+            "name": "Столб",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 1.82,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.07,
+            "radiusBottom": 0.11,
+            "height": 3,
+            "color": "#0f172a",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.34,
+            "metalness": 0.86,
+            "animationRole": "static"
+          },
+          {
+            "name": "Кронштейн",
+            "type": "tube",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "path": [
+              {
+                "x": 0,
+                "y": 3.28,
+                "z": 0
+              },
+              {
+                "x": 0.3,
+                "y": 3.55,
+                "z": 0
+              },
+              {
+                "x": 0.7,
+                "y": 3.42,
+                "z": 0
+              },
+              {
+                "x": 0.8,
+                "y": 3.08,
+                "z": 0
+              }
+            ],
+            "tubeRadius": 0.055,
+            "color": "#0f172a",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.34,
+            "metalness": 0.86,
+            "animationRole": "static"
+          },
+          {
+            "name": "Корпус плафона",
+            "type": "cylinder",
+            "position": {
+              "x": 0.8,
+              "y": 2.76,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.3,
+            "radiusBottom": 0.2,
+            "height": 0.46,
+            "color": "#1e293b",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.38,
+            "metalness": 0.82,
+            "animationRole": "static"
+          },
+          {
+            "name": "Крыша плафона",
+            "type": "cone",
+            "position": {
+              "x": 0.8,
+              "y": 3.11,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.38,
+            "height": 0.3,
+            "color": "#0f172a",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.34,
+            "metalness": 0.88,
+            "animationRole": "static"
+          },
+          {
+            "name": "Светящееся стекло",
+            "type": "cylinder",
+            "position": {
+              "x": 0.8,
+              "y": 2.33,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.19,
+            "radiusBottom": 0.16,
+            "height": 0.52,
+            "color": "#fde68a",
+            "materialTexture": "smooth",
+            "roughness": 0.08,
+            "metalness": 0.05,
+            "emissive": "#fbbf24",
+            "emissiveIntensity": 2.2,
+            "animationRole": "pulse"
+          },
+          {
+            "name": "Ободок плафона",
+            "type": "torus",
+            "position": {
+              "x": 0.8,
+              "y": 2.05,
+              "z": 0
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.22,
+            "tubeRadius": 0.035,
+            "color": "#334155",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.3,
+            "metalness": 0.88,
+            "animationRole": "static"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "ракета",
+        "носитель",
+        "rocket",
+        "launcher"
+      ],
+      "exclude": [
+        "истребител",
+        "боевой",
+        "танк"
+      ],
+      "blueprint": {
+        "objectName": "3D-Космическая Ракета",
+        "category": "Космос (Офлайн-база)",
+        "analysisNotes": "Ракета-носитель с обтекателем, иллюминатором, стабилизаторами, соплом и светящимся пламенем.",
+        "animationStyle": "float",
+        "recommendedLighting": "neon",
+        "parts": [
+          {
+            "name": "Корпус ракеты",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 1.78,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.38,
+            "radiusBottom": 0.43,
+            "height": 2.55,
+            "color": "#f1f5f9",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.45,
+            "animationRole": "static"
+          },
+          {
+            "name": "Носовой обтекатель",
+            "type": "cone",
+            "position": {
+              "x": 0,
+              "y": 3.52,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.38,
+            "height": 0.98,
+            "color": "#dc2626",
+            "materialTexture": "smooth",
+            "roughness": 0.26,
+            "metalness": 0.35,
+            "animationRole": "static"
+          },
+          {
+            "name": "Юбка ракеты",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.7,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.44,
+            "radiusBottom": 0.5,
+            "height": 0.46,
+            "color": "#1e293b",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.36,
+            "metalness": 0.75,
+            "animationRole": "static"
+          },
+          {
+            "name": "Красная полоса",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 1.25,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.44,
+            "radiusBottom": 0.44,
+            "height": 0.22,
+            "color": "#dc2626",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.4,
+            "animationRole": "static"
+          },
+          {
+            "name": "Иллюминатор",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 2.35,
+              "z": 0.41
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.17,
+            "radiusBottom": 0.17,
+            "height": 0.07,
+            "color": "#38bdf8",
+            "materialTexture": "smooth",
+            "roughness": 0.05,
+            "metalness": 0.35,
+            "emissive": "#0ea5e9",
+            "emissiveIntensity": 0.7,
+            "animationRole": "static"
+          },
+          {
+            "name": "Стабилизатор (боковой)",
+            "type": "roundedBox",
+            "position": {
+              "x": 0.58,
+              "y": 0.82,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": -20
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "width": 0.68,
+            "height": 1.05,
+            "depth": 0.09,
+            "bevel": 0.04,
+            "color": "#dc2626",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.4,
+            "animationRole": "static"
+          },
+          {
+            "name": "Стабилизатор (передний)",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.82,
+              "z": 0.58
+            },
+            "rotation": {
+              "x": -20,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.09,
+            "height": 1.05,
+            "depth": 0.68,
+            "bevel": 0.04,
+            "color": "#dc2626",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.4,
+            "animationRole": "static"
+          },
+          {
+            "name": "Стабилизатор (задний)",
+            "type": "roundedBox",
+            "position": {
+              "x": 0,
+              "y": 0.82,
+              "z": -0.58
+            },
+            "rotation": {
+              "x": 20,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "width": 0.09,
+            "height": 1.05,
+            "depth": 0.68,
+            "bevel": 0.04,
+            "color": "#dc2626",
+            "materialTexture": "smooth",
+            "roughness": 0.3,
+            "metalness": 0.4,
+            "animationRole": "static"
+          },
+          {
+            "name": "Сопло",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.34,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.27,
+            "radiusBottom": 0.42,
+            "height": 0.32,
+            "color": "#334155",
+            "materialTexture": "brushed_metal",
+            "roughness": 0.4,
+            "metalness": 0.82,
+            "animationRole": "static"
+          },
+          {
+            "name": "Пламя двигателя",
+            "type": "cone",
+            "position": {
+              "x": 0,
+              "y": -0.32,
+              "z": 0
+            },
+            "rotation": {
+              "x": 180,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.33,
+            "height": 1.25,
+            "color": "#fb923c",
+            "materialTexture": "smooth",
+            "roughness": 0.2,
+            "metalness": 0.05,
+            "opacity": 0.86,
+            "emissive": "#f97316",
+            "emissiveIntensity": 2.3,
+            "animationRole": "pulse"
+          }
+        ]
+      }
+    },
+    {
+      "keywords": [
+        "пицца",
+        "pizza"
+      ],
+      "blueprint": {
+        "objectName": "3D-Пицца Пепперони",
+        "category": "Еда (Офлайн-база)",
+        "analysisNotes": "Аппетитная пицца с золотистым бортиком, сыром, пепперони, грибами и листиками базилика.",
+        "animationStyle": "showcase",
+        "recommendedLighting": "bright",
+        "parts": [
+          {
+            "name": "Сырная основа",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.07,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.82,
+            "radiusBottom": 0.84,
+            "height": 0.09,
+            "color": "#fde68a",
+            "materialTexture": "smooth",
+            "roughness": 0.62,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Золотистый бортик",
+            "type": "torus",
+            "position": {
+              "x": 0,
+              "y": 0.11,
+              "z": 0
+            },
+            "rotation": {
+              "x": 90,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radius": 0.88,
+            "tubeRadius": 0.13,
+            "color": "#d97706",
+            "materialTexture": "fabric",
+            "roughness": 0.78,
+            "metalness": 0.04,
+            "animationRole": "static"
+          },
+          {
+            "name": "Пепперони",
+            "type": "cylinder",
+            "position": {
+              "x": 0.36,
+              "y": 0.13,
+              "z": 0.2
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.13,
+            "radiusBottom": 0.13,
+            "height": 0.05,
+            "color": "#b91c1c",
+            "materialTexture": "leather",
+            "roughness": 0.5,
+            "metalness": 0.06,
+            "animationRole": "static"
+          },
+          {
+            "name": "Пепперони (задняя)",
+            "type": "cylinder",
+            "position": {
+              "x": 0.24,
+              "y": 0.13,
+              "z": -0.38
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radiusTop": 0.12,
+            "radiusBottom": 0.12,
+            "height": 0.05,
+            "color": "#991b1b",
+            "materialTexture": "leather",
+            "roughness": 0.5,
+            "metalness": 0.06,
+            "animationRole": "static"
+          },
+          {
+            "name": "Пепперони (центр)",
+            "type": "cylinder",
+            "position": {
+              "x": 0,
+              "y": 0.13,
+              "z": 0.02
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "radiusTop": 0.12,
+            "radiusBottom": 0.12,
+            "height": 0.05,
+            "color": "#b91c1c",
+            "materialTexture": "leather",
+            "roughness": 0.5,
+            "metalness": 0.06,
+            "animationRole": "static"
+          },
+          {
+            "name": "Грибы",
+            "type": "sphere",
+            "position": {
+              "x": 0.02,
+              "y": 0.13,
+              "z": 0.44
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 0.35,
+              "z": 1
+            },
+            "mirrorX": true,
+            "radius": 0.15,
+            "color": "#e7e5e4",
+            "materialTexture": "smooth",
+            "roughness": 0.6,
+            "metalness": 0.03,
+            "animationRole": "static"
+          },
+          {
+            "name": "Листик базилика",
+            "type": "sphere",
+            "position": {
+              "x": 0.1,
+              "y": 0.17,
+              "z": -0.16
+            },
+            "rotation": {
+              "x": 0,
+              "y": 35,
+              "z": 0
+            },
+            "scale": {
+              "x": 1.25,
+              "y": 0.18,
+              "z": 0.55
+            },
+            "mirrorX": true,
+            "radius": 0.17,
+            "color": "#16a34a",
+            "materialTexture": "smooth",
+            "roughness": 0.55,
+            "metalness": 0.03,
+            "animationRole": "static"
+          }
         ]
       }
     }
