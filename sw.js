@@ -1,4 +1,4 @@
-const CACHE_NAME = 'balovstvo-3d-v5';
+const CACHE_NAME = 'balovstvo-3d-v6';
 const CORE_FILES = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const CORE_FILES = [
   './models/thumbs/cesium-man.jpg',
   './models/thumbs/chronograph-watch.jpg',
   './models/thumbs/fox.jpg',
+  './models/thumbs/kamaz-k5-54901.jpg',
   './models/thumbs/lantern.jpg',
   './models/thumbs/milk-truck.jpg',
   './models/thumbs/sheen-chair.jpg',

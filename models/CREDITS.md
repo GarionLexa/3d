@@ -19,9 +19,11 @@
 | `lantern.glb` | Уличный фонарь | [Khronos glTF-Sample-Assets / Lantern](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern): Microsoft (sbtron), Frank Galligan | CC0 1.0 |
 | `water-bottle.glb` | Бутылка для воды | [Khronos glTF-Sample-Assets / WaterBottle](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/WaterBottle), Microsoft | CC0 1.0 |
 | `chronograph-watch.glb` | Хронограф (наручные часы) | [Khronos glTF-Sample-Assets / ChronographWatch](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch), Eric Chadwick, Darmstadt Graphics Group GmbH | CC-BY 4.0 |
+| `kamaz-k5-54901.glb` | КАМАЗ К5 54901 (седельный тягач, 2026) | Собственная модель: процедурная генерация (Node.js) + доработка передней части в Blender 4.5; превью отрендерено из неё же | CC0 1.0 |
 
-Превью моделей в `models/thumbs/` взяты из папок `screenshot/` тех же
-официальных примеров Khronos glTF-Sample-Assets (GIF-анимации переведены в JPG).
+Превью моделей в `models/thumbs/` (кроме `kamaz-k5-54901.jpg`, отрендеренного
+из собственной модели) взяты из папок `screenshot/` тех же официальных
+примеров Khronos glTF-Sample-Assets (GIF-анимации переведены в JPG).
 
 Файлы не изменялись. При добавлении новых моделей указывайте источник и
 лицензию в этой таблице и в `local_models.json`.

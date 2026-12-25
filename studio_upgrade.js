@@ -240,6 +240,34 @@
     };
   }
 
+  // 6b. Полноценная офлайн-модель КАМАЗ К5 54901 (текстурированный GLB из /models)
+  const KAMAZ_K5_FALLBACK_ITEM = {
+    name: 'КАМАЗ К5 54901',
+    url: './models/kamaz-k5-54901.glb',
+    thumb: './models/thumbs/kamaz-k5-54901.jpg',
+    format: 'glb',
+    source: 'Офлайн-набор',
+    local: true,
+    credit: 'Собственная модель (процедурная генерация + Blender), CC0'
+  };
+  function isKamazK5Prompt(text) {
+    const s = String(text || '').toLowerCase();
+    if (/54901/.test(s)) return true;
+    return /камаз|kamaz/.test(s) && /к5|k5/.test(s);
+  }
+  async function loadKamazK5OfflineModel() {
+    if (!window.SEARCH_HUB || typeof window.SEARCH_HUB.loadSearchItem !== 'function') return false;
+    let item = null;
+    try {
+      if (typeof window.SEARCH_HUB.loadLocalCatalog === 'function') {
+        const list = await window.SEARCH_HUB.loadLocalCatalog();
+        item = (list || []).find(m => /kamaz-k5-54901/i.test(m.url || ''));
+      }
+    } catch (e) {}
+    const ok = await window.SEARCH_HUB.loadSearchItem(item || KAMAZ_K5_FALLBACK_ITEM);
+    return ok === true;
+  }
+
   // 7. Встраиваем блок «Мультипоиск по всем 3D-базам (автоперевод RU→EN)» во вкладку Текст→3D
   function injectMultiSearchUI() {
     const tabText = document.getElementById('tab-text');
@@ -302,6 +330,14 @@
 
       APP_STATE.isGenerating = true;
       try {
+        // 0. КАМАЗ К5 54901 — сразу грузим полноценную офлайн-модель (GLB с текстурами)
+        if (isKamazK5Prompt(prompt)) {
+          setLoadingUI(true, 'Офлайн-набор', 'Готовим КАМАЗ К5 54901...', 45);
+          const loaded = await loadKamazK5OfflineModel();
+          if (loaded) return;
+          showToast('Не удалось открыть GLB — собираю упрощённый тягач.', 'warning');
+        }
+
         // 1. Сначала пробуем локальный конструктор и базу models_db.json
         let bp = generateLocalParametricBlueprint(prompt, APP_STATE.artStyle);
         if (bp) {

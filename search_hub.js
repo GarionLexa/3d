@@ -64,7 +64,8 @@
     { file: 'models/head-scan.glb', name: 'Скульптура головы', en: 'head face bust sculpture human scan statue голова скульптура бюст', category: 'Скульптуры', credit: 'Lee Perry-Smith, CC-BY 3.0' },
     { file: 'models/lantern.glb', name: 'Уличный фонарь (PBR)', en: 'lantern lamp street light post outdoor фонарь лампа светильник', category: 'Интерьер', thumb: 'models/thumbs/lantern.jpg', credit: 'Microsoft / sbtron, Frank Galligan, CC0' },
     { file: 'models/water-bottle.glb', name: 'Бутылка для воды (PBR)', en: 'water bottle flask drink reusable бутылка вода', category: 'Посуда', thumb: 'models/thumbs/water-bottle.jpg', credit: 'Microsoft, CC0' },
-    { file: 'models/chronograph-watch.glb', name: 'Хронограф (наручные часы)', en: 'watch chronograph wristwatch clock luxury часы хронограф наручные', category: 'Аксессуары', thumb: 'models/thumbs/chronograph-watch.jpg', credit: 'Darmstadt Graphics Group GmbH / Eric Chadwick, CC-BY 4.0' }
+    { file: 'models/chronograph-watch.glb', name: 'Хронограф (наручные часы)', en: 'watch chronograph wristwatch clock luxury часы хронограф наручные', category: 'Аксессуары', thumb: 'models/thumbs/chronograph-watch.jpg', credit: 'Darmstadt Graphics Group GmbH / Eric Chadwick, CC-BY 4.0' },
+    { file: 'models/kamaz-k5-54901.glb', name: 'КАМАЗ К5 54901', en: 'kamaz k5 54901 2026 tractor truck lorry semi tractor unit седельный тягач грузовик фура камаз к5', category: 'Транспорт', thumb: 'models/thumbs/kamaz-k5-54901.jpg', credit: 'Собственная модель (процедурная генерация + Blender), CC0' }
   ];
 
   // Резервный список NASA 3D Resources (файлы раздаются через jsDelivr, доступный в РФ)
@@ -338,7 +339,11 @@
     const results = [];
 
     // 1. Локальный конструктор (мгновенно)
-    if (typeof generateLocalParametricBlueprint === 'function') {
+    // Для КАМАЗ К5 / 54901 параметрическую заглушку не показываем — вместо неё
+    // ниже подставляется полноценная офлайн-модель из /models.
+    const wantsKamazK5 = /54901/.test(raw.toLowerCase()) ||
+      (/(камаз|kamaz)/i.test(raw) && /(к5|k5)/i.test(raw));
+    if (typeof generateLocalParametricBlueprint === 'function' && !wantsKamazK5) {
       const localBp = generateLocalParametricBlueprint(raw, window.APP_STATE?.artStyle || 'realistic');
       if (localBp) {
         results.push({
@@ -364,7 +369,10 @@
     if (localRes.status === 'fulfilled') {
       localRes.value.forEach((m, i) => {
         const sc = matchScore(`${m.name} ${m.en} ${m.category}`, tokens);
-        if (sc > 0) results.push({ ...m, id: 'pack_' + i, score: sc + 30 });
+        if (sc > 0) {
+          const isKamazK5 = /kamaz-k5-54901/i.test(m.url || '');
+          results.push({ ...m, id: 'pack_' + i, score: isKamazK5 ? Math.max(sc + 30, 140) : sc + 30 });
+        }
       });
     }
 
@@ -408,7 +416,7 @@
       saveCurrentToSessionLibrary('База');
       if (window.innerWidth < 960) setMobileTab('viewport');
       showToast(`Загружено: ${item.name}`, 'success');
-      return;
+      return true;
     }
 
     if (window.innerWidth < 960) setMobileTab('viewport');
@@ -482,9 +490,11 @@
           }, () => reject(new Error('Ошибка разбора .GLB')));
         });
       }
+      return true;
     } catch (err) {
       console.error(err);
       showToast('Не удалось загрузить модель: ' + (err.message || 'нет связи'), 'error');
+      return false;
     } finally {
       setLoadingUI(false);
     }
@@ -533,6 +543,7 @@
     translateToEnglish,
     searchAllDatabases,
     loadSearchItem,
+    loadLocalCatalog,
     renderSearchResults
   };
 })();

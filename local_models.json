@@ -115,6 +115,15 @@
       "source": "Офлайн-набор",
       "thumb": "models/thumbs/chronograph-watch.jpg",
       "credit": "Darmstadt Graphics Group GmbH / Eric Chadwick, CC-BY 4.0"
+    },
+    {
+      "file": "models/kamaz-k5-54901.glb",
+      "name": "КАМАЗ К5 54901",
+      "en": "kamaz k5 54901 2026 tractor truck lorry semi tractor unit седельный тягач грузовик фура камаз к5",
+      "category": "Транспорт",
+      "source": "Офлайн-набор",
+      "thumb": "models/thumbs/kamaz-k5-54901.jpg",
+      "credit": "Собственная модель (процедурная генерация + Blender), CC0"
     }
   ]
 }
