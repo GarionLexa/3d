@@ -1,4 +1,4 @@
-const CACHE_NAME = 'balovstvo-3d-v6';
+const CACHE_NAME = 'balovstvo-3d-v7';
 const CORE_FILES = [
   './',
   './index.html',

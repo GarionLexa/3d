@@ -289,7 +289,7 @@
     .compare-divider { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; pointer-events: none; }
     .compare-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #06080f; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; }
 
-    #mask-canvas { width: 100%; max-width: 320px; aspect-ratio: 1/1; margin: 0 auto; border-radius: 14px; border: 2px solid var(--indigo); background: #0f172a; touch-action: none; display: block; }
+    #mask-canvas, #relief-canvas { width: 100%; max-width: 320px; aspect-ratio: 1/1; margin: 0 auto; border-radius: 14px; border: 2px solid var(--indigo); background: #0f172a; touch-action: none; display: block; }
 
     @media (min-width: 960px) {
       .mobile-switcher { display: none; }
@@ -427,6 +427,49 @@
                 <input id="chk-relief-invert" type="checkbox" />
                 <span>Инвертировать: светлые участки — впадины</span>
               </label>
+              <label class="checkbox-row">
+                <input id="chk-relief-flatten" type="checkbox" checked />
+                <span><b>Выровнять освещение</b> (убрать тени, перепады света и зерно бумаги/JPEG)</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="chk-relief-clean-edge" type="checkbox" checked />
+                <span><b>Чистый край без белой каймы</b> (заливка контура цветом края рисунка)</span>
+              </label>
+              <div class="grid-2" style="align-items:center;">
+                <label class="checkbox-row" style="margin:0;">
+                  <input id="chk-relief-rectify" type="checkbox" checked />
+                  <span><b>Выпрямить лист</b> (найти четырёхугольник)</span>
+                </label>
+                <button id="btn-relief-rotate" class="btn sm" onclick="rotateReliefPhoto()">🔄 Поворот <span id="val-relief-rotate">0°</span></button>
+              </div>
+              <div>
+                <label class="label" for="sel-relief-material">Материал рельефа</label>
+                <select id="sel-relief-material" class="select">
+                  <option value="photo">🖼️ Фото-рисунок (цвет)</option>
+                  <option value="gold">🥇 Золото</option>
+                  <option value="silver">🥈 Серебро</option>
+                  <option value="bronze">🥉 Бронза</option>
+                  <option value="plaster">🏛️ Гипс</option>
+                  <option value="plastic">🧱 Пластик</option>
+                </select>
+              </div>
+              <div>
+                <div class="slider-head"><span>Сила тиснения</span><span id="val-relief-strength">100%</span></div>
+                <input id="relief-strength-slider" type="range" min="20" max="220" step="5" value="100" />
+              </div>
+              <div class="grid-2">
+                <div>
+                  <div class="slider-head"><span>Сглаживание рельефа</span><span id="val-relief-smooth">12</span></div>
+                  <input id="relief-smooth-slider" type="range" min="0" max="24" step="1" value="12" />
+                </div>
+                <div>
+                  <div class="slider-head"><span>Толщина основы</span><span id="val-relief-base">15%</span></div>
+                  <input id="relief-base-slider" type="range" min="4" max="30" step="1" value="15" />
+                </div>
+              </div>
+              <button id="btn-open-relief-editor" class="btn sm" onclick="openReliefEditor()" disabled>
+                🎨 Ручная доводка рельефа (кисти)
+              </button>
             </div>
 
             <div id="scanner-calibration" style="display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid var(--border);">
@@ -434,6 +477,17 @@
                 <div class="slider-head"><span>Удаление фона (порог)</span><span id="val-bg-threshold">28</span></div>
                 <input id="bg-threshold-slider" type="range" min="10" max="76" step="2" value="28" />
               </div>
+              <div class="row-between wrap" style="gap:6px;">
+                <button id="btn-auto-bg" class="btn sm" onclick="autoPickBgThreshold()">🎯 Авто-порог фона</button>
+                <label class="checkbox-row" style="margin:0;">
+                  <input id="chk-scan-auto-bg" type="checkbox" checked />
+                  <span>Авто при скане</span>
+                </label>
+              </div>
+              <label class="checkbox-row">
+                <input id="chk-scan-fill-holes" type="checkbox" checked />
+                <span><b>Заделывать дыры</b> (заращивать замкнутые пустоты в 3D-скане)</span>
+              </label>
               <div class="grid-2">
                 <div>
                   <div class="slider-head"><span>Глубина 3D</span><span id="val-depth-scale">0.85</span></div>
@@ -801,6 +855,34 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА: РУЧНАЯ ДОВОДКА РЕЛЬЕФА КИСТЯМИ -->
+  <div id="relief-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeReliefEditor()">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="row-between">
+        <div>
+          <b style="font-size:14px;">🎨 Ручная доводка рельефа</b>
+          <p class="hint-text">Кисти меняют высоту участков. Красный — поднято, синий — опущено.</p>
+        </div>
+        <button class="icon-btn" onclick="closeReliefEditor()">✕</button>
+      </div>
+      <canvas id="relief-canvas" width="256" height="256"></canvas>
+      <div class="grid-2">
+        <button id="btn-relief-tool-raise" class="btn sm active" onclick="setReliefTool('raise')">⬆️ Поднять</button>
+        <button id="btn-relief-tool-lower" class="btn sm" onclick="setReliefTool('lower')">⬇️ Опустить</button>
+        <button id="btn-relief-tool-smooth" class="btn sm" onclick="setReliefTool('smooth')">💧 Сгладить</button>
+        <button id="btn-relief-tool-invert" class="btn sm" onclick="setReliefTool('invert')">🔃 Инвертировать</button>
+      </div>
+      <div>
+        <div class="slider-head"><span>Размер кисти</span><span id="val-relief-brush">10</span></div>
+        <input id="relief-brush-size" type="range" min="3" max="32" step="1" value="10" />
+      </div>
+      <div class="row-between">
+        <button class="btn sm" onclick="resetReliefEdits()">↺ Сбросить правки</button>
+        <button class="btn sm active-green" onclick="applyReliefEdits()">✅ Применить и собрать</button>
+      </div>
+    </div>
+  </div>
+
   <!-- МОДАЛКА: ЭКСПОРТ -->
   <div id="export-modal" class="modal-backdrop hidden" onclick="if(event.target===this)toggleExportModal(false)">
     <div class="modal-box" style="max-width:400px;">
@@ -934,6 +1016,16 @@
       reliefEnhance: true,
       reliefInvert: false,
       reliefFill: true,
+      reliefFlatten: true,
+      reliefCleanEdge: true,
+      reliefRectify: true,
+      reliefRotate: 0,
+      reliefMaterial: 'photo',
+      reliefStrength: 1.0,
+      reliefSmooth: 12,
+      reliefBaseThick: 15,
+      scanAutoBg: true,
+      scanFillHoles: true,
       bgThreshold: 28,
       depthScale: 0.85,
       smoothIterations: 5,
@@ -962,6 +1054,10 @@
     };
 
     const SCANNED_MESH_STORE = {};
+    let RELIEF_EDIT_CACHE = null;
+    let LAST_RELIEF_WORKER_USED = false;
+    let LAST_STL_INFO = null;
+    const RELIEF_EDITOR = { tool: 'raise', brush: 10, drawing: false, E: 128, edit: null, cache: null, baseSample: null, insideSample: null, minZ: 0, maxZ: 1 };
     let scene, camera, renderer, clock, pmremGenerator;
     let currentEnvRenderTarget = null;
     let modelGroup = null;
@@ -1175,6 +1271,46 @@
       document.getElementById('lathe-options').classList.toggle('hidden', mode !== 'lathe');
       const reliefOpts = document.getElementById('relief-options');
       if (reliefOpts) reliefOpts.classList.toggle('hidden', mode !== 'relief');
+      updateReliefEditorButton();
+    }
+
+    function updateReliefEditorButton() {
+      const b = document.getElementById('btn-open-relief-editor');
+      if (b) b.disabled = APP_STATE.photos.length === 0;
+    }
+
+    function syncReliefUI() {
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+      setChk('chk-relief-fill', APP_STATE.reliefFill !== false);
+      setChk('chk-relief-enhance', APP_STATE.reliefEnhance !== false);
+      setChk('chk-relief-invert', APP_STATE.reliefInvert === true);
+      setChk('chk-relief-flatten', APP_STATE.reliefFlatten !== false);
+      setChk('chk-relief-clean-edge', APP_STATE.reliefCleanEdge !== false);
+      setChk('chk-relief-rectify', APP_STATE.reliefRectify !== false);
+      const sel = document.getElementById('sel-relief-material');
+      if (sel) sel.value = APP_STATE.reliefMaterial || 'photo';
+      const rs = document.getElementById('relief-strength-slider'), rsV = document.getElementById('val-relief-strength');
+      if (rs) rs.value = Math.round((APP_STATE.reliefStrength || 1) * 100);
+      if (rsV) rsV.textContent = Math.round((APP_STATE.reliefStrength || 1) * 100) + '%';
+      const sm = document.getElementById('relief-smooth-slider'), smV = document.getElementById('val-relief-smooth');
+      if (sm) sm.value = APP_STATE.reliefSmooth;
+      if (smV) smV.textContent = String(APP_STATE.reliefSmooth);
+      const bt = document.getElementById('relief-base-slider'), btV = document.getElementById('val-relief-base');
+      if (bt) bt.value = APP_STATE.reliefBaseThick;
+      if (btV) btV.textContent = APP_STATE.reliefBaseThick + '%';
+      const rot = document.getElementById('val-relief-rotate');
+      if (rot) rot.textContent = (APP_STATE.reliefRotate || 0) + '°';
+      const chkAutoBg = document.getElementById('chk-scan-auto-bg');
+      if (chkAutoBg) chkAutoBg.checked = APP_STATE.scanAutoBg !== false;
+      const chkFillHoles = document.getElementById('chk-scan-fill-holes');
+      if (chkFillHoles) chkFillHoles.checked = APP_STATE.scanFillHoles !== false;
+      updateReliefEditorButton();
+    }
+
+    function syncBgSliderUI() {
+      const sl = document.getElementById('bg-threshold-slider'), val = document.getElementById('val-bg-threshold');
+      if (sl) sl.value = APP_STATE.bgThreshold;
+      if (val) val.textContent = String(APP_STATE.bgThreshold);
     }
 
     function setArtStyle(style) {
@@ -1289,6 +1425,7 @@
 
     function updatePhotoTextureFromState() {
       document.getElementById('btn-open-mask-editor').disabled = APP_STATE.photos.length === 0;
+      updateReliefEditorButton();
       if (typeof THREE === 'undefined') return;
       const frontPhoto = APP_STATE.photos.find(p => p.angle === 'front') || APP_STATE.photos[0];
       if (!frontPhoto) { uploadedPhotoTexture = null; croppedPhotoTexture = null; return; }
@@ -1318,6 +1455,7 @@
       const list = document.getElementById('photo-list');
       document.getElementById('photo-counter').textContent = `${APP_STATE.photos.length} / 5 фото`;
       document.getElementById('btn-open-mask-editor').disabled = APP_STATE.photos.length === 0;
+      updateReliefEditorButton();
       list.innerHTML = '';
       APP_STATE.photos.forEach((photo, index) => {
         const card = document.createElement('div');
@@ -1326,7 +1464,7 @@
         card.innerHTML = `
           <div class="photo-thumb">
             <img src="${photo.dataUrl}" alt="#${index+1}" />
-            <span class="photo-num">#${index+1}${photo.customMask ? ' ✏️' : ''}</span>
+            <span class="photo-num">#${index+1}${photo.customMask ? ' ✏️' : ''}${photo.reliefEdits ? ' 🎨' : ''}</span>
             <button class="photo-del" onclick="removePhoto('${photo.id}')">✕</button>
           </div>
           <div class="photo-foot">
@@ -1366,12 +1504,10 @@
       } else if (preset === 'medal') {
         setScanMode('relief');
         APP_STATE.reliefFill = true; APP_STATE.reliefEnhance = true; APP_STATE.reliefInvert = false;
-        const chkFill = document.getElementById('chk-relief-fill');
-        const chkEnh = document.getElementById('chk-relief-enhance');
-        const chkInv = document.getElementById('chk-relief-invert');
-        if (chkFill) chkFill.checked = true;
-        if (chkEnh) chkEnh.checked = true;
-        if (chkInv) chkInv.checked = false;
+        APP_STATE.reliefFlatten = true; APP_STATE.reliefCleanEdge = true; APP_STATE.reliefRectify = true; APP_STATE.reliefRotate = 0;
+        APP_STATE.reliefMaterial = 'photo'; APP_STATE.reliefStrength = 1.0; APP_STATE.reliefSmooth = 12; APP_STATE.reliefBaseThick = 15;
+        RELIEF_EDIT_CACHE = null;
+        syncReliefUI();
         showToast('Загружено фото медали! Жми «Создать 3D-объект из фото» — соберём сплошной рельеф.', 'info');
       } else {
         setScanMode('visual_hull');
@@ -1480,7 +1616,8 @@
 
     async function openMaskEditor() {
       if (!APP_STATE.photos.length) return;
-      const ph = APP_STATE.photos[0];
+      const phRaw = APP_STATE.photos[0];
+      const ph = APP_STATE.scanMode === 'relief' ? await getReliefPreparedPhoto(phRaw) : phRaw;
       const pre = await analyzePhotoForPhotogrammetry(ph, APP_STATE.bgThreshold);
       // В режиме «Рельеф» со «сплошным рисунком» редактируем именно ту маску, по которой строится рельеф
       const useFillMask = APP_STATE.scanMode === 'relief' && APP_STATE.reliefFill !== false && pre.fillMask;
@@ -1625,16 +1762,315 @@
     // =========================================================================
     // 3. ФОТОГРАММЕТРИЯ: ЧИСТКА ВНУТРЕННЕГО ФОНА (РУЧКА), РОВНАЯ ПОЛАЯ КРУЖКА
     // =========================================================================
+    // Кэш последних загруженных фото: авто-подбор порога и повторный анализ
+    // несколько раз декодируют один и тот же data URL — не делаем это заново.
+    const IMAGE_LOAD_CACHE = new Map();
     function loadImageElement(src) {
-      return new Promise((resolve, reject) => {
+      const cached = IMAGE_LOAD_CACHE.get(src);
+      if (cached) return cached;
+      const p = new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error('Ошибка загрузки фото'));
         img.src = src;
       });
+      if (IMAGE_LOAD_CACHE.size >= 8) IMAGE_LOAD_CACHE.delete(IMAGE_LOAD_CACHE.keys().next().value);
+      IMAGE_LOAD_CACHE.set(src, p);
+      p.catch(() => { if (IMAGE_LOAD_CACHE.get(src) === p) IMAGE_LOAD_CACHE.delete(src); });
+      return p;
     }
 
-    async function analyzePhotoForPhotogrammetry(photo, bgThreshold = 28, S = 128) {
+    // ---- АВТО-ВЫПРЯМЛЕНИЕ ЛИСТА/КАРТИНКИ (ПОИСК ЧЕТЫРЁХУГОЛЬНИКА) И ПОВОРОТ 90° ----
+    function rotateCanvas90(source, degrees) {
+      const steps = ((Math.round(degrees / 90) % 4) + 4) % 4;
+      if (!steps) return source;
+      let cur = source;
+      for (let s = 0; s < steps; s++) {
+        const c = document.createElement('canvas');
+        c.width = cur.height; c.height = cur.width;
+        const ctx = c.getContext('2d');
+        ctx.translate(c.width / 2, c.height / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(cur, -cur.width / 2, -cur.height / 2);
+        cur = c;
+      }
+      return cur;
+    }
+
+    function detectSheetQuad(img) {
+      try {
+        const dW = Math.max(32, Math.round(160 * img.width / Math.max(img.width, img.height)));
+        const dH = Math.max(32, Math.round(160 * img.height / Math.max(img.width, img.height)));
+        const c = document.createElement('canvas'); c.width = dW; c.height = dH;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, dW, dH);
+        const data = ctx.getImageData(0, 0, dW, dH).data;
+        const N = dW * dH;
+
+        // Палитра фона по периметру кадра
+        const border = [];
+        const addB = (x, y) => {
+          if (x < 0 || y < 0 || x >= dW || y >= dH) return;
+          const o = (y * dW + x) * 4;
+          if (data[o + 3] > 20) border.push([data[o], data[o + 1], data[o + 2]]);
+        };
+        for (let x = 0; x < dW; x += 2) { addB(x, 0); addB(x, dH - 1); }
+        for (let y = 0; y < dH; y += 2) { addB(0, y); addB(dW - 1, y); }
+        const clusters = [];
+        for (const px of border) {
+          let best = null, bd = 1e9;
+          for (const cl of clusters) {
+            const d = Math.hypot(px[0] - cl.sr / cl.n, px[1] - cl.sg / cl.n, px[2] - cl.sb / cl.n);
+            if (d < bd) { bd = d; best = cl; }
+          }
+          if (best && bd < 30) { best.sr += px[0]; best.sg += px[1]; best.sb += px[2]; best.n++; }
+          else if (clusters.length < 6) clusters.push({ sr: px[0], sg: px[1], sb: px[2], n: 1 });
+        }
+        const palette = clusters.map(cl => [cl.sr / cl.n, cl.sg / cl.n, cl.sb / cl.n]);
+        if (!palette.length) return null;
+        const distToBg = (r, g, b) => {
+          let m = 999;
+          for (let i = 0; i < palette.length; i++) {
+            const p = palette[i], d = Math.hypot(r - p[0], g - p[1], b - p[2]);
+            if (d < m) m = d;
+          }
+          return m;
+        };
+        const dArr = new Float32Array(N);
+        for (let i = 0; i < N; i++) dArr[i] = distToBg(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+
+        // Flood-fill фона от периметра
+        const isBg = new Uint8Array(N), visited = new Uint8Array(N), q = new Int32Array(N);
+        let qh = 0, qt = 0;
+        const bgThr = 36;
+        const seed = (i) => {
+          if (visited[i] || data[i * 4 + 3] < 30 || dArr[i] > bgThr) return;
+          visited[i] = 1; isBg[i] = 1; q[qt++] = i;
+        };
+        for (let x = 0; x < dW; x++) { seed(x); seed((dH - 1) * dW + x); }
+        for (let y = 1; y < dH - 1; y++) { seed(y * dW); seed(y * dW + dW - 1); }
+        while (qh < qt) {
+          const cur = q[qh++], cx = cur % dW, cy = (cur - cx) / dW;
+          const co = cur * 4, cr = data[co], cg = data[co + 1], cb = data[co + 2];
+          const ns = [cx > 0 ? cur - 1 : -1, cx < dW - 1 ? cur + 1 : -1, cy > 0 ? cur - dW : -1, cy < dH - 1 ? cur + dW : -1];
+          for (let k = 0; k < 4; k++) {
+            const n = ns[k]; if (n < 0 || visited[n]) continue;
+            const no = n * 4;
+            if (data[no + 3] >= 30 && dArr[n] < bgThr && Math.hypot(data[no] - cr, data[no + 1] - cg, data[no + 2] - cb) < 22) {
+              visited[n] = 1; isBg[n] = 1; q[qt++] = n;
+            }
+          }
+        }
+        let bgCount = 0; for (let i = 0; i < N; i++) if (isBg[i]) bgCount++;
+        if (bgCount < N * 0.015) return null; // фон не виден — лист не выделить
+
+        // Крупнейшая связная область переднего плана
+        const comp = new Int32Array(N); let nextComp = 1, bestId = 0, bestSize = 0;
+        for (let i = 0; i < N; i++) {
+          if (isBg[i] || comp[i]) continue;
+          let h = 0, t = 0; q[t++] = i; comp[i] = nextComp;
+          while (h < t) {
+            const cur = q[h++], cx = cur % dW, cy = (cur - cx) / dW;
+            if (cx > 0 && !isBg[cur - 1] && !comp[cur - 1]) { comp[cur - 1] = nextComp; q[t++] = cur - 1; }
+            if (cx < dW - 1 && !isBg[cur + 1] && !comp[cur + 1]) { comp[cur + 1] = nextComp; q[t++] = cur + 1; }
+            if (cy > 0 && !isBg[cur - dW] && !comp[cur - dW]) { comp[cur - dW] = nextComp; q[t++] = cur - dW; }
+            if (cy < dH - 1 && !isBg[cur + dW] && !comp[cur + dW]) { comp[cur + dW] = nextComp; q[t++] = cur + dW; }
+          }
+          if (t > bestSize) { bestSize = t; bestId = nextComp; }
+          nextComp++;
+        }
+        if (!bestId || bestSize < N * 0.1 || bestSize > N * 0.985) return null;
+
+        // Граничные точки крупнейшей области → выпуклая оболочка
+        const boundary = [];
+        for (let i = 0; i < N; i++) {
+          if (comp[i] !== bestId) continue;
+          const x = i % dW, y = (i - x) / dW;
+          if (x === 0 || y === 0 || x === dW - 1 || y === dH - 1 ||
+              isBg[i - 1] || isBg[i + 1] || isBg[i - dW] || isBg[i + dW] || comp[i - 1] !== bestId || comp[i + 1] !== bestId || comp[i - dW] !== bestId || comp[i + dW] !== bestId) {
+            boundary.push([x, y]);
+          }
+        }
+        if (boundary.length < 8) return null;
+        boundary.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const lower = [];
+        for (const p of boundary) {
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+          lower.push(p);
+        }
+        const upper = [];
+        for (let i = boundary.length - 1; i >= 0; i--) {
+          const p = boundary[i];
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+          upper.push(p);
+        }
+        upper.pop(); lower.pop();
+        let hull = lower.concat(upper);
+        if (hull.length < 4) return null;
+
+        // Упрощаем выпуклую оболочку до 4 углов, убирая вершины с минимальной площадью
+        while (hull.length > 4) {
+          let minI = 0, minA = Infinity;
+          for (let i = 0; i < hull.length; i++) {
+            const a = hull[(i - 1 + hull.length) % hull.length], b = hull[i], c = hull[(i + 1) % hull.length];
+            const area = Math.abs(cross(a, b, c)) * 0.5;
+            if (area < minA) { minA = area; minI = i; }
+          }
+          hull.splice(minI, 1);
+        }
+        // Порядок: TL, TR, BR, BL
+        const cx = hull.reduce((s, p) => s + p[0], 0) / 4, cy = hull.reduce((s, p) => s + p[1], 0) / 4;
+        hull.sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+        let tl = 0;
+        for (let i = 1; i < 4; i++) if (hull[i][0] + hull[i][1] < hull[tl][0] + hull[tl][1]) tl = i;
+        hull = [hull[tl], hull[(tl + 1) % 4], hull[(tl + 2) % 4], hull[(tl + 3) % 4]];
+        const shoe = (pts) => pts.reduce((s, p, i) => { const n = pts[(i + 1) % 4]; return s + p[0] * n[1] - p[1] * n[0]; }, 0);
+        if (shoe(hull) < 0) hull = [hull[0], hull[3], hull[2], hull[1]];
+
+        const polyArea = Math.abs(shoe(hull)) * 0.5;
+        const diag = Math.hypot(dW, dH);
+        if (polyArea < N * 0.1 || polyArea / bestSize < 0.72) return null; // не четырёхугольник (круг/фигура)
+        for (let i = 0; i < 4; i++) {
+          const p = hull[i], prev = hull[(i + 3) % 4], next = hull[(i + 1) % 4];
+          const edge = Math.hypot(p[0] - next[0], p[1] - next[1]);
+          if (edge < diag * 0.16) return null;
+          const v1x = prev[0] - p[0], v1y = prev[1] - p[1], v2x = next[0] - p[0], v2y = next[1] - p[1];
+          const ang = Math.acos(Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y) + 1e-9)))) * 180 / Math.PI;
+          if (ang < 45 || ang > 135) return null;
+        }
+        // Если четырёхугольник совпадает с рамкой кадра — выпрямлять нечего
+        const frame = [[0, 0], [dW - 1, 0], [dW - 1, dH - 1], [0, dH - 1]];
+        let maxShift = 0;
+        for (let i = 0; i < 4; i++) maxShift = Math.max(maxShift, Math.hypot(hull[i][0] - frame[i][0], hull[i][1] - frame[i][1]));
+        if (maxShift < Math.max(2.5, diag * 0.015)) return null;
+        return hull.map(p => [((p[0] + 0.5) / dW) * img.width, ((p[1] + 0.5) / dH) * img.height]);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function solveHomography(dst, src) {
+      // 8 неизвестных: h11 h12 h13 h21 h22 h23 h31 h32 (h33 = 1), dst(x,y) → src(X,Y)
+      const A = [], b = [];
+      for (let i = 0; i < 4; i++) {
+        const x = dst[i][0], y = dst[i][1], X = src[i][0], Y = src[i][1];
+        A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
+        A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
+      }
+      for (let col = 0; col < 8; col++) {
+        let piv = col;
+        for (let r = col + 1; r < 8; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+        if (Math.abs(A[piv][col]) < 1e-12) return null;
+        if (piv !== col) { [A[col], A[piv]] = [A[piv], A[col]]; [b[col], b[piv]] = [b[piv], b[col]]; }
+        const d = A[col][col];
+        for (let c = col; c < 8; c++) A[col][c] /= d;
+        b[col] /= d;
+        for (let r = 0; r < 8; r++) {
+          if (r === col) continue;
+          const f = A[r][col]; if (!f) continue;
+          for (let c = col; c < 8; c++) A[r][c] -= f * A[col][c];
+          b[r] -= f * b[col];
+        }
+      }
+      return b;
+    }
+
+    function warpSheetQuadToRect(img, quad) {
+      try {
+        const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+        let outW = (dist(quad[0], quad[1]) + dist(quad[3], quad[2])) * 0.5;
+        let outH = (dist(quad[0], quad[3]) + dist(quad[1], quad[2])) * 0.5;
+        const maxOut = 1100;
+        const sc = Math.min(1, maxOut / Math.max(outW, outH));
+        outW = Math.max(64, Math.round(outW * sc)); outH = Math.max(64, Math.round(outH * sc));
+        const maxSrc = 1100;
+        const srcScale = Math.min(1, maxSrc / Math.max(img.width, img.height));
+        const sW = Math.max(1, Math.round(img.width * srcScale)), sH = Math.max(1, Math.round(img.height * srcScale));
+        const srcCan = document.createElement('canvas'); srcCan.width = sW; srcCan.height = sH;
+        const sctx = srcCan.getContext('2d', { willReadFrequently: true });
+        sctx.drawImage(img, 0, 0, sW, sH);
+        const srcData = sctx.getImageData(0, 0, sW, sH).data;
+        const dstQuad = [[0, 0], [outW, 0], [outW, outH], [0, outH]];
+        const srcQuadScaled = quad.map(p => [p[0] * srcScale, p[1] * srcScale]);
+        const H = solveHomography(dstQuad, srcQuadScaled);
+        if (!H) return null;
+        const outCan = document.createElement('canvas'); outCan.width = outW; outCan.height = outH;
+        const octx = outCan.getContext('2d');
+        const outImg = octx.createImageData(outW, outH);
+        const out = outImg.data;
+        const sample = (fx, fy, dstO, ch) => {
+          fx = Math.max(0, Math.min(sW - 1.001, fx)); fy = Math.max(0, Math.min(sH - 1.001, fy));
+          const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = x0 + 1, y1 = y0 + 1;
+          const tx = fx - x0, ty = fy - y0;
+          const i00 = (y0 * sW + x0) * 4 + ch, i10 = (y0 * sW + x1) * 4 + ch;
+          const i01 = (y1 * sW + x0) * 4 + ch, i11 = (y1 * sW + x1) * 4 + ch;
+          return (srcData[i00] * (1 - tx) + srcData[i10] * tx) * (1 - ty) + (srcData[i01] * (1 - tx) + srcData[i11] * tx) * ty;
+        };
+        for (let y = 0; y < outH; y++) {
+          const dy = y + 0.5;
+          for (let x = 0; x < outW; x++) {
+            const dx = x + 0.5;
+            const den = H[6] * dx + H[7] * dy + 1;
+            const sx = (H[0] * dx + H[1] * dy + H[2]) / (den || 1e-9) - 0.5;
+            const sy = (H[3] * dx + H[4] * dy + H[5]) / (den || 1e-9) - 0.5;
+            const o = (y * outW + x) * 4;
+            out[o] = sample(sx, sy, o, 0); out[o + 1] = sample(sx, sy, o, 1);
+            out[o + 2] = sample(sx, sy, o, 2); out[o + 3] = 255;
+          }
+        }
+        octx.putImageData(outImg, 0, 0);
+        return outCan;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function getReliefPreparedPhoto(photo) {
+      const rectify = APP_STATE.reliefRectify !== false;
+      const rotate = ((APP_STATE.reliefRotate || 0) % 360 + 360) % 360;
+      const key = `${rectify ? 1 : 0}|${rotate}|${photo.id || ''}|${photo.dataUrl.length}`;
+      if (photo._prepKey === key && photo._prepDataUrl) return { ...photo, dataUrl: photo._prepDataUrl };
+      const img = await loadImageElement(photo.dataUrl);
+      let canvas = null;
+      if (rectify) {
+        const quad = detectSheetQuad(img);
+        if (quad) canvas = warpSheetQuadToRect(img, quad);
+      }
+      if (!canvas && rotate === 0) {
+        photo._prepKey = key; photo._prepDataUrl = photo.dataUrl;
+        return { ...photo, dataUrl: photo.dataUrl };
+      }
+      if (!canvas) {
+        canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+      }
+      if (rotate) canvas = rotateCanvas90(canvas, rotate);
+      let dataUrl = photo.dataUrl;
+      try { dataUrl = canvas.toDataURL('image/jpeg', 0.93); } catch (e) {}
+      photo._prepKey = key; photo._prepDataUrl = dataUrl;
+      return { ...photo, dataUrl };
+    }
+
+    function clearReliefPhotoOrientationEdits() {
+      RELIEF_EDIT_CACHE = null;
+      APP_STATE.photos.forEach(p => {
+        if (p.customMask) p.customMask = null;
+        if (p.reliefEdits) p.reliefEdits = null;
+      });
+    }
+
+    function rotateReliefPhoto() {
+      APP_STATE.reliefRotate = ((APP_STATE.reliefRotate || 0) + 90) % 360;
+      const hadEdits = APP_STATE.photos.some(p => p.customMask || p.reliefEdits);
+      clearReliefPhotoOrientationEdits();
+      if (hadEdits) showToast('Поворот листа: ' + APP_STATE.reliefRotate + '°. Маска и правки сброшены под новый поворот.', 'info');
+      else showToast('Поворот листа: ' + APP_STATE.reliefRotate + '°. Жми «Создать 3D-объект из фото».', 'info');
+      syncReliefUI();
+      renderPhotoGrid();
+    }
+
+    async function analyzePhotoForPhotogrammetry(photo, bgThreshold = 28, S = 128, opts = {}) {
       const img = await loadImageElement(photo.dataUrl);
       const rawCanvas = document.createElement('canvas');
       rawCanvas.width = S; rawCanvas.height = S;
@@ -1650,6 +2086,7 @@
 
       let fgMask = new Uint8Array(S * S);
       let fillMask = null;
+      let ellipseFallback = false;
 
       if (photo.customMask && (photo.customMask.length === S * S || photo.customMask.length === 128 * 128)) {
         if (photo.customMask.length === S * S) {
@@ -1801,6 +2238,7 @@
           }
         };
         if (fgCount < S * S * 0.025 || fgCount > S * S * 0.94) {
+          ellipseFallback = true;
           applyEllipseMask(fgMask);
           // Рельеф: если фон не найден вовсе (почти весь кадр — картинка), оставляем весь кадр;
           // если объектов не найдено — тоже эллипс.
@@ -1857,24 +2295,39 @@
         }
       }
 
-      // Создаём чистую обрезанную текстуру строго по объекту (для режима «Фото» без серого фона!)
-      const cropCan = document.createElement('canvas');
-      cropCan.width = bw; cropCan.height = bh;
-      const cropCtx = cropCan.getContext('2d');
-      const cropImg = cropCtx.createImageData(bw, bh);
+      // Средний цвет объекта (нужен и без построения превью)
       let avgR = 0, avgG = 0, avgB = 0, avgC = 0;
       for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
         const si = (minY + y) * S + (minX + x);
         if (fgMask[si]) { avgR += data[si*4]; avgG += data[si*4+1]; avgB += data[si*4+2]; avgC++; }
       }
       const fR = Math.round(avgR / Math.max(1, avgC)), fG = Math.round(avgG / Math.max(1, avgC)), fB = Math.round(avgB / Math.max(1, avgC));
-      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
-        const si = (minY + y) * S + (minX + x), di = (y * bw + x) * 4;
-        if (fgMask[si]) { cropImg.data[di]=data[si*4]; cropImg.data[di+1]=data[si*4+1]; cropImg.data[di+2]=data[si*4+2]; }
-        else { cropImg.data[di]=fR; cropImg.data[di+1]=fG; cropImg.data[di+2]=fB; }
-        cropImg.data[di+3] = 255;
+
+      // Создаём чистую обрезанную текстуру строго по объекту (для режима «Фото» без серого фона!)
+      let previewUrl = '', croppedUrl = '';
+      if (!opts.skipUrls) {
+        const cropCan = document.createElement('canvas');
+        cropCan.width = bw; cropCan.height = bh;
+        const cropCtx = cropCan.getContext('2d');
+        const cropImg = cropCtx.createImageData(bw, bh);
+        for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+          const si = (minY + y) * S + (minX + x), di = (y * bw + x) * 4;
+          if (fgMask[si]) { cropImg.data[di]=data[si*4]; cropImg.data[di+1]=data[si*4+1]; cropImg.data[di+2]=data[si*4+2]; }
+          else { cropImg.data[di]=fR; cropImg.data[di+1]=fG; cropImg.data[di+2]=fB; }
+          cropImg.data[di+3] = 255;
+        }
+        cropCtx.putImageData(cropImg, 0, 0);
+        croppedUrl = cropCan.toDataURL('image/png');
+        const pCan = document.createElement('canvas'); pCan.width = N; pCan.height = N;
+        const pCtx = pCan.getContext('2d'), outImg = pCtx.createImageData(N, N);
+        for (let i = 0; i < N * N; i++) {
+          const o = i * 4;
+          if (normMask[i]) { outImg.data[o]=normRGBA[o]; outImg.data[o+1]=normRGBA[o+1]; outImg.data[o+2]=normRGBA[o+2]; outImg.data[o+3]=255; }
+          else { outImg.data[o]=15; outImg.data[o+1]=23; outImg.data[o+2]=42; outImg.data[o+3]=255; }
+        }
+        pCtx.putImageData(outImg, 0, 0);
+        previewUrl = pCan.toDataURL('image/png');
       }
-      cropCtx.putImageData(cropImg, 0, 0);
 
       // 2D SDF
       const distIn = new Float32Array(N * N), distOut = new Float32Array(N * N), INF = 1e6;
@@ -1891,21 +2344,71 @@
       const sdf = new Float32Array(N * N); let maxSdf = 0.05;
       for (let i = 0; i < N * N; i++) { const s = (distIn[i] - distOut[i]) / (N * 0.5); sdf[i] = s; if (s > maxSdf) maxSdf = s; }
 
-      const pCan = document.createElement('canvas'); pCan.width = N; pCan.height = N;
-      const pCtx = pCan.getContext('2d'), outImg = pCtx.createImageData(N, N);
-      for (let i = 0; i < N * N; i++) {
-        const o = i * 4;
-        if (normMask[i]) { outImg.data[o]=normRGBA[o]; outImg.data[o+1]=normRGBA[o+1]; outImg.data[o+2]=normRGBA[o+2]; outImg.data[o+3]=255; }
-        else { outImg.data[o]=15; outImg.data[o+1]=23; outImg.data[o+2]=42; outImg.data[o+3]=255; }
-      }
-      pCtx.putImageData(outImg, 0, 0);
-
       return {
         angle: photo.angle, N, S, sdf, maxSdf, mask: normMask, rawMask: fgMask, fillMask, fitBox: { dx, dy, dw, dh },
-        rawW: bw, rawH: bh,
-        rgb: cleanRGB, luma: normLuma, previewUrl: pCan.toDataURL('image/png'),
-        croppedUrl: cropCan.toDataURL('image/png'), avgHex: '#' + [fR, fG, fB].map(v => v.toString(16).padStart(2, '0')).join('')
+        rawW: bw, rawH: bh, ellipseFallback,
+        rgb: cleanRGB, luma: normLuma, previewUrl, croppedUrl,
+        avgHex: '#' + [fR, fG, fB].map(v => v.toString(16).padStart(2, '0')).join('')
       };
+    }
+
+    // ---- АВТО-ПОДБОР ПОРОГА ФОНА ДЛЯ 3D-СКАНА ----
+    function scoreScanMaskForAutoBg(mask, S, ellipseFallback) {
+      if (!mask || mask.length !== S * S) return -1e6;
+      let count = 0, perim = 0, borderFg = 0;
+      const inner = Math.max(2, Math.round(S * 0.04));
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        if (!mask[i]) continue;
+        count++;
+        if (x < inner || y < inner || x >= S - inner || y >= S - inner) borderFg++;
+        if (x === 0 || y === 0 || x === S - 1 || y === S - 1 ||
+            !mask[i - 1] || !mask[i + 1] || !mask[i - S] || !mask[i + S]) perim++;
+      }
+      const frac = count / (S * S);
+      const compact = perim / Math.max(1, 4 * Math.sqrt(Math.max(1, count)));
+      let score = 0;
+      if (frac < 0.035) score -= 12 + (0.035 - frac) * 90;
+      if (frac > 0.84) score -= 12 + (frac - 0.84) * 90;
+      // Предмет в кадре обычно занимает 8–70% — штрафуем «залипший» почти целый кадр и исчезновение
+      score -= Math.abs(frac - 0.34) * 2.2;
+      // Захват фона по краям кадра и рваный/дырявый контур — признак неверного порога
+      score -= (borderFg / (S * S * 0.12)) * 2.4;
+      score -= Math.max(0, compact - 1.06) * 3.2;
+      if (ellipseFallback) score -= 6.5;
+      return { score, frac, compact };
+    }
+
+    async function findAutoBgThreshold(photo, S = 128) {
+      const candidates = [14, 20, 26, 32, 38, 46, 54, 62];
+      let bestThr = 28, bestScore = -1e9, fallbackOnly = true;
+      for (const thr of candidates) {
+        let pre;
+        try { pre = await analyzePhotoForPhotogrammetry({ ...photo, customMask: null }, thr, S, { skipUrls: true }); }
+        catch (e) { continue; }
+        if (!pre.ellipseFallback) fallbackOnly = false;
+        const q = scoreScanMaskForAutoBg(pre.rawMask, S, pre.ellipseFallback);
+        const score = (typeof q === 'object' ? q : { score: q }).score - Math.abs(thr - 28) * 0.002;
+        if (score > bestScore) { bestScore = score; bestThr = thr; }
+      }
+      if (fallbackOnly) return 28;
+      return bestThr;
+    }
+
+    async function autoPickBgThreshold(applyToState = true) {
+      if (!APP_STATE.photos.length) { showToast('Сначала загрузи фото.', 'warning'); return APP_STATE.bgThreshold; }
+      if (applyToState && APP_STATE.isGenerating) return APP_STATE.bgThreshold;
+      let photo = APP_STATE.photos.find(p => p.angle === 'front') || APP_STATE.photos[0];
+      try {
+        if (APP_STATE.scanMode === 'relief') photo = await getReliefPreparedPhoto(photo);
+        const thr = await findAutoBgThreshold(photo, 128);
+        APP_STATE.bgThreshold = thr;
+        syncBgSliderUI();
+        if (applyToState) showToast('Авто-порог фона: ' + thr + '. Теперь можно собрать 3D.', 'success');
+        return thr;
+      } catch (e) {
+        return APP_STATE.bgThreshold;
+      }
     }
 
     function showMaskPreviews(list) {
@@ -2253,13 +2756,204 @@
       for (let it = 0; it < iterations; it++) { step(0.46); step(-0.48); }
     }
 
+    // Заращивание замкнутых пустот в воксельном поле 3D-скана:
+    // всё, что не связано с внешним фоном по 6-соседству, становится телом объекта.
+    function fillClosedVoidsInField(field, G) {
+      const G2 = G * G, total = G * G * G;
+      const reached = new Uint8Array(total), queue = new Int32Array(total);
+      let qh = 0, qt = 0;
+      const push = (i) => {
+        if (i < 0 || i >= total || reached[i] || field[i] > 0) return;
+        reached[i] = 1; queue[qt++] = i;
+      };
+      for (let z = 0; z < G; z++) for (let y = 0; y < G; y++) {
+        push(y * G + z * G2);
+        push((G - 1) + y * G + z * G2);
+      }
+      for (let z = 0; z < G; z++) for (let x = 0; x < G; x++) {
+        push(x + z * G2);
+        push(x + (G - 1) * G + z * G2);
+      }
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        push(x + y * G);
+        push(x + y * G + (G - 1) * G2);
+      }
+      while (qh < qt) {
+        const cur = queue[qh++], x = cur % G, y = Math.floor(cur / G) % G, z = Math.floor(cur / G2);
+        if (x > 0) push(cur - 1);
+        if (x < G - 1) push(cur + 1);
+        if (y > 0) push(cur - G);
+        if (y < G - 1) push(cur + G);
+        if (z > 0) push(cur - G2);
+        if (z < G - 1) push(cur + G2);
+      }
+      let filled = 0;
+      for (let i = 0; i < total; i++) {
+        if (!reached[i] && field[i] <= 0) { field[i] = 0.06; filled++; }
+      }
+      return filled;
+    }
+
+    function scanViewProject(a, cal, multiviewHull, wx, wy, wz) {
+      const p = projectPointToView(wx, wy, wz, a.angle);
+      return multiviewHull ? [p.u * cal.kU, p.v * cal.kV] : [p.u, p.v];
+    }
+
+    // Фото-атлас из ракурсов скана: квадратная сетка ячеек (степень двойки для WebGL1).
+    // В каждой ячейке — нормализованный цвет ракурса из analyzePhotoForPhotogrammetry (N×N).
+    function buildScanTextureAtlas(analyzed) {
+      const views = analyzed.slice(0, 8);
+      if (!views.length) return null;
+      const cols = views.length <= 1 ? 1 : views.length <= 4 ? 2 : 4;
+      const rows = views.length <= 1 ? 1 : 2;
+      const cell = views.length <= 1 ? 512 : 256;
+      const W = cols * cell, H = rows * cell;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      const img = ctx.createImageData(W, H), out = img.data;
+      const cells = [];
+      for (let v = 0; v < views.length; v++) {
+        const a = views[v], N = a.N, rgb = a.rgb;
+        const col = v % cols, row = Math.floor(v / cols), x0 = col * cell, y0 = row * cell;
+        const hx = /^#?([0-9a-f]{6})$/i.exec(a.avgHex || '');
+        const hv = hx ? parseInt(hx[1], 16) : 0x94a3b8;
+        const avgR = (hv >> 16) & 255, avgG = (hv >> 8) & 255, avgB = hv & 255;
+        const smp = (fx, fy, ch) => {
+          fx = Math.max(0, Math.min(N - 1.001, fx)); fy = Math.max(0, Math.min(N - 1.001, fy));
+          const ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+          const i00 = (iy * N + ix) * 4 + ch, i10 = i00 + 4, i01 = i00 + N * 4, i11 = i01 + 4;
+          return (rgb[i00] * (1 - tx) + rgb[i10] * tx) * (1 - ty) + (rgb[i01] * (1 - tx) + rgb[i11] * tx) * ty;
+        };
+        const smpA = (fx, fy) => {
+          fx = Math.max(0, Math.min(N - 1.001, fx)); fy = Math.max(0, Math.min(N - 1.001, fy));
+          const ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+          const i00 = (iy * N + ix) * 4 + 3, i10 = i00 + 4, i01 = i00 + N * 4, i11 = i01 + 4;
+          return (rgb[i00] * (1 - tx) + rgb[i10] * tx) * (1 - ty) + (rgb[i01] * (1 - tx) + rgb[i11] * tx) * ty;
+        };
+        for (let py = 0; py < cell; py++) {
+          const vn = ((py + 0.5) / cell) * 2 - 1;
+          const fy = (vn * 0.5 + 0.5) * (N - 1);
+          for (let px = 0; px < cell; px++) {
+            const un = ((px + 0.5) / cell) * 2 - 1;
+            const fx = (un * 0.5 + 0.5) * (N - 1);
+            const o = ((y0 + py) * W + (x0 + px)) * 4;
+            const al = smpA(fx, fy);
+            if (al > 12) {
+              // Нормируем цвет на альфу, чтобы не было тёмной каймы на границе силуэта
+              const inf = Math.min(1, al / 255);
+              out[o] = smp(fx, fy, 0) * inf + avgR * (1 - inf);
+              out[o + 1] = smp(fx, fy, 1) * inf + avgG * (1 - inf);
+              out[o + 2] = smp(fx, fy, 2) * inf + avgB * (1 - inf);
+            } else {
+              out[o] = avgR; out[o + 1] = avgG; out[o + 2] = avgB;
+            }
+            out[o + 3] = 255;
+          }
+        }
+        cells.push({ x0, y0, cell });
+      }
+      ctx.putImageData(img, 0, 0);
+      return { canvas: cv, cells, W, H, cols, rows, cell, count: views.length };
+    }
+
+    function scanAtlasUV(atlas, viewIndex, u, v) {
+      const c = atlas.cells[Math.max(0, Math.min(atlas.cells.length - 1, viewIndex))];
+      const margin = 1.25, usable = c.cell - margin * 2;
+      const cu = Math.max(0, Math.min(1, u * 0.5 + 0.5));
+      const cv = Math.max(0, Math.min(1, v * 0.5 + 0.5));
+      const px = c.x0 + margin + cu * usable;
+      const py = c.y0 + margin + cv * usable;
+      return [px / atlas.W, 1 - py / atlas.H];
+    }
+
+    // Переносит фото-текстуру на воксельную сетку: каждый треугольник получает
+    // ракурс, который лучше всего его видит (по нормали), вершины на швах дублируются.
+    function buildScanTexturedMesh(analyzed, meshData, normAttr, viewCal, multiviewHull) {
+      try {
+        const atlas = buildScanTextureAtlas(analyzed);
+        if (!atlas) return null;
+        const pos = meshData.pos, idx = meshData.idx, vCount = pos.length / 3;
+        if (!vCount || !idx.length) return null;
+        const newPos = [], newNorm = [], newUv = [], newIdx = [];
+        const remap = new Int32Array(vCount * 8).fill(-1);
+        const viewCount = Math.min(8, analyzed.length);
+        const getVert = (vi, view) => {
+          const key = vi * 8 + view;
+          const existing = remap[key];
+          if (existing >= 0) return existing;
+          const ni = newPos.length / 3;
+          newPos.push(pos[vi * 3], pos[vi * 3 + 1], pos[vi * 3 + 2]);
+          newNorm.push(normAttr[vi * 3], normAttr[vi * 3 + 1], normAttr[vi * 3 + 2]);
+          const a = analyzed[view], cal = viewCal[view];
+          const pr = scanViewProject(a, cal, multiviewHull, pos[vi * 3], pos[vi * 3 + 1], pos[vi * 3 + 2]);
+          const uv = scanAtlasUV(atlas, view, pr[0], pr[1]);
+          newUv.push(uv[0], uv[1]);
+          remap[key] = ni;
+          return ni;
+        };
+        for (let t = 0; t < idx.length; t += 3) {
+          const ia = idx[t], ib = idx[t + 1], ic = idx[t + 2];
+          const ax = pos[ia * 3], ay = pos[ia * 3 + 1], az = pos[ia * 3 + 2];
+          const bx = pos[ib * 3], by = pos[ib * 3 + 1], bz = pos[ib * 3 + 2];
+          const cx = pos[ic * 3], cy = pos[ic * 3 + 1], cz = pos[ic * 3 + 2];
+          let fx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+          let fy = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+          let fz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+          const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
+          if (fx * (normAttr[ia * 3] + normAttr[ib * 3] + normAttr[ic * 3]) +
+              fy * (normAttr[ia * 3 + 1] + normAttr[ib * 3 + 1] + normAttr[ic * 3 + 1]) +
+              fz * (normAttr[ia * 3 + 2] + normAttr[ib * 3 + 2] + normAttr[ic * 3 + 2]) < 0) {
+            fx = -fx; fy = -fy; fz = -fz;
+          }
+          let bestView = 0, bestScore = -1e9;
+          let bestProj = null;
+          for (let k = 0; k < viewCount; k++) {
+            const a = analyzed[k], cal = viewCal[k];
+            const pa = scanViewProject(a, cal, multiviewHull, ax, ay, az);
+            const pb = scanViewProject(a, cal, multiviewHull, bx, by, bz);
+            const pc = scanViewProject(a, cal, multiviewHull, cx, cy, cz);
+            const dir = projectPointToView(0, 0, 0, a.angle).dir;
+            const dot = fx * dir[0] + fy * dir[1] + fz * dir[2];
+            let outside = 0;
+            for (const p of [pa, pb, pc]) {
+              if (Math.abs(p[0]) > 1) outside += Math.abs(p[0]) - 1;
+              if (Math.abs(p[1]) > 1) outside += Math.abs(p[1]) - 1;
+            }
+            const score = dot - outside * 0.9 + (dot > 0 ? 0.05 : 0);
+            if (score > bestScore) { bestScore = score; bestView = k; bestProj = [pa, pb, pc]; }
+          }
+          const va = getVert(ia, bestView), vb = getVert(ib, bestView), vc = getVert(ic, bestView);
+          newIdx.push(va, vb, vc);
+        }
+        if (!newIdx.length) return null;
+        return {
+          positions: new Float32Array(newPos), normals: new Float32Array(newNorm),
+          uvs: new Float32Array(newUv), indices: new Uint32Array(newIdx), atlas
+        };
+      } catch (e) {
+        console.warn('Scan texture atlas skipped:', e && e.message);
+        return null;
+      }
+    }
+
     async function buildLocalPhotogrammetry3D(photos) {
       const defAuto = ['front', 'right', 'back', 'left', 'top'];
+      // Авто-подбор порога фона по первому фото (если включён «Авто при скане»)
+      let bgThr = APP_STATE.bgThreshold;
+      if (APP_STATE.scanAutoBg !== false && photos.length && photos.some(p => !p.customMask)) {
+        const firstPh = { ...photos[0] };
+        if (firstPh.angle === 'auto') firstPh.angle = defAuto[0];
+        try {
+          bgThr = await findAutoBgThreshold(firstPh, 128);
+          APP_STATE.bgThreshold = bgThr;
+          syncBgSliderUI();
+        } catch (e) { bgThr = APP_STATE.bgThreshold; }
+      }
       const analyzed = [];
       for (let i = 0; i < photos.length; i++) {
         const ph = { ...photos[i] };
         if (ph.angle === 'auto') ph.angle = defAuto[i] || 'quarter';
-        analyzed.push(await analyzePhotoForPhotogrammetry(ph, APP_STATE.bgThreshold));
+        analyzed.push(await analyzePhotoForPhotogrammetry(ph, bgThr));
       }
       showMaskPreviews(analyzed);
       setCroppedPhotoTextureFromUrl(analyzed[0].croppedUrl);
@@ -2331,6 +3025,12 @@
             }
           }
         }
+      }
+
+      // Заделка внутренних дыр (незамкнутых пустот) в воксельном поле
+      let voidCells = 0;
+      if (APP_STATE.scanFillHoles !== false) {
+        try { voidCells = fillClosedVoidsInField(field, G); } catch (e) { console.warn('fillClosedVoids skipped:', e && e.message); }
       }
 
       let meshData = extractSurfaceNetsMesh(field, G, dom);
@@ -2406,37 +3106,554 @@
       }
 
       const geoId = 'scan_' + Date.now();
-      SCANNED_MESH_STORE[geoId] = { positions: meshData.pos, normals: new Float32Array(normAttr), colors, indices: meshData.idx };
+      const scanNormals = new Float32Array(normAttr);
+      let storeRec = { positions: meshData.pos, normals: scanNormals, colors, indices: meshData.idx };
+      let usedAtlas = null;
+      try {
+        const textured = buildScanTexturedMesh(analyzed, meshData, scanNormals, viewCal, multiviewHull);
+        if (textured && textured.atlas) {
+          const tex = new THREE.CanvasTexture(textured.atlas.canvas);
+          tex.encoding = THREE.sRGBEncoding;
+          tex.generateMipmaps = false;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.anisotropy = (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1;
+          tex.needsUpdate = true;
+          storeRec = {
+            positions: textured.positions, normals: textured.normals, uvs: textured.uvs,
+            indices: textured.indices, maps: { map: tex }, hasTexture: true,
+            material: { roughness: 0.46, metalness: 0.05 }
+          };
+          usedAtlas = textured.atlas;
+        }
+      } catch (e) { console.warn('Scan texture fallback to vertex colors:', e && e.message); }
+      SCANNED_MESH_STORE[geoId] = storeRec;
       tmpGeo.dispose();
+      const texInfo = usedAtlas ? `, фото-текстура (атлас ${usedAtlas.W}×${usedAtlas.H}, ${usedAtlas.count} ракурс.)` : ', проекция цветов';
+      const holesInfo = voidCells ? `, заделано дыр: ${voidCells}` : '';
 
       return {
         objectName: document.getElementById('user-hint').value.trim() || `3D-Скан (${analyzed.length} фото)`,
         category: '3D-Скан (Офлайн)',
-        analysisNotes: `Воксельный 3D-скан (${G}³) с калибровкой ракурсов, сглаженными SDF-нормалями, чисткой мелких островков и проекцией цветов.`,
+        analysisNotes: `Воксельный 3D-скан (${G}³) с калибровкой ракурсов, сглаженными SDF-нормалями, чисткой мелких островков${texInfo}${holesInfo}.`,
         animationStyle: 'turntable', recommendedLighting: 'studio',
         parts: [{
           name: '3D-Скан объекта', type: 'scannedMesh', scannedGeoId: geoId,
           position: { x: 0, y: 1.0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 },
-          color: '#ffffff', materialTexture: 'smooth', roughness: 0.4, metalness: 0.08, opacity: 1, animationRole: 'static'
+          color: '#ffffff', materialTexture: 'smooth', roughness: 0.46, metalness: 0.05, opacity: 1, animationRole: 'static'
         }]
       };
     }
 
-    async function buildLocalRelief3D(photos) {
-      const frontPhoto = photos.find(p => p.angle === 'front') || photos[0];
+    const RELIEF_MATERIAL_PRESETS = {
+      photo: { label: 'Фото-рисунок', roughness: 0.42, metalness: 0.16, ramp: null },
+      gold: { label: 'Золото', roughness: 0.22, metalness: 0.96, ramp: [[64, 40, 8], [226, 174, 74], [255, 246, 198]] },
+      silver: { label: 'Серебро', roughness: 0.18, metalness: 0.97, ramp: [[70, 76, 86], [198, 206, 218], [255, 255, 255]] },
+      bronze: { label: 'Бронза', roughness: 0.34, metalness: 0.9, ramp: [[50, 29, 15], [186, 112, 56], [255, 202, 138]] },
+      plaster: { label: 'Гипс', roughness: 0.9, metalness: 0.0, ramp: [[108, 103, 96], [214, 210, 202], [255, 253, 246]] },
+      plastic: { label: 'Пластик', roughness: 0.32, metalness: 0.04, ramp: null }
+    };
+
+    function tintReliefRGB(r, g, b, presetKey) {
+      const key = RELIEF_MATERIAL_PRESETS[presetKey] ? presetKey : 'photo';
+      if (key === 'photo') return [r, g, b];
+      if (key === 'plastic') {
+        const l = 0.299 * r + 0.587 * g + 0.114 * b;
+        const sat = 1.18, con = 1.08;
+        const f = (v) => Math.max(0, Math.min(255, Math.round(((l + (v - l) * sat) - 128) * con + 128)));
+        return [f(r), f(g), f(b)];
+      }
+      const p = RELIEF_MATERIAL_PRESETS[key];
+      const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      let t = Math.max(0, Math.min(1, (l - 0.035) / 0.93));
+      t = Math.max(0, Math.min(1, (t - 0.5) * 1.08 + 0.5));
+      const ramp = p.ramp;
+      let c;
+      if (t < 0.5) {
+        const k = t / 0.5;
+        c = [ramp[0][0] + (ramp[1][0] - ramp[0][0]) * k, ramp[0][1] + (ramp[1][1] - ramp[0][1]) * k, ramp[0][2] + (ramp[1][2] - ramp[0][2]) * k];
+      } else {
+        const k = (t - 0.5) / 0.5;
+        c = [ramp[1][0] + (ramp[2][0] - ramp[1][0]) * k, ramp[1][1] + (ramp[2][1] - ramp[1][1]) * k, ramp[1][2] + (ramp[2][2] - ramp[1][2]) * k];
+      }
+      return [Math.round(c[0]), Math.round(c[1]), Math.round(c[2])];
+    }
+
+    function hexToRgbTriplet(hex) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+      if (!m) return [148, 163, 184];
+      const n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function buildReliefTintedCanvas(sourceCanvas, texDataSrc, presetKey, T) {
+      if (!presetKey || presetKey === 'photo') return sourceCanvas;
+      const c = document.createElement('canvas'); c.width = T; c.height = T;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(T, T), d = img.data, TT = T * T;
+      for (let i = 0; i < TT; i++) {
+        const o = i * 4;
+        const rgb = tintReliefRGB(texDataSrc[o], texDataSrc[o + 1], texDataSrc[o + 2], presetKey);
+        d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
+    function smoothAndErodeMask(mask, S) {
+      const n = S * S;
+      let origCount = 0;
+      for (let i = 0; i < n; i++) if (mask[i]) origCount++;
+      if (!origCount) return mask;
+      let cur = new Uint8Array(mask), tmp = new Uint8Array(n);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+          let cnt = 0, tot = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy; if (ny < 0 || ny >= S) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx; if (nx < 0 || nx >= S) continue;
+              tot++;
+              if (cur[ny * S + nx]) cnt++;
+            }
+          }
+          tmp[y * S + x] = cnt * 2 >= tot ? 1 : 0;
+        }
+        const sw = cur; cur = tmp; tmp = sw;
+      }
+      const eroded = new Uint8Array(n);
+      let count = 0, curCount = 0;
+      for (let i = 0; i < n; i++) if (cur[i]) curCount++;
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        if (!cur[y * S + x]) continue;
+        let sum = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || nx >= S || ny < 0 || ny >= S) { sum++; continue; } // край кадра не ужимаем
+          if (cur[ny * S + nx]) sum++;
+        }
+        if (sum >= 7) { eroded[y * S + x] = 1; count++; }
+      }
+      // Тонкие контурные линии не должны исчезать при ужатии/сглаживании — оставляем исходную маску
+      const minKeep = Math.max(8, Math.round(origCount * 0.6));
+      if (count >= minKeep) return eroded;
+      if (curCount >= minKeep) return cur;
+      return mask;
+    }
+
+    // Заливка фона текстуры цветом ближайшего края рисунка (убирает белую «бахрому»)
+    function bleedTextureColors(texData, T, maskSrc, S, x0s, y0s, pw, ph) {
+      const TT = T * T;
+      const sampleMask = (sx, sy) => {
+        const fx = Math.max(0, Math.min(S - 1, sx - 0.5));
+        const fy = Math.max(0, Math.min(S - 1, sy - 0.5));
+        const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(S - 1, x0 + 1), y1 = Math.min(S - 1, y0 + 1);
+        const tx = fx - x0, ty = fy - y0;
+        return (maskSrc[y0 * S + x0] * (1 - tx) + maskSrc[y0 * S + x1] * tx) * (1 - ty)
+             + (maskSrc[y1 * S + x0] * (1 - tx) + maskSrc[y1 * S + x1] * tx) * ty;
+      };
+      const texMask = new Uint8Array(TT);
+      for (let y = 0; y < T; y++) {
+        const sy = y0s + ((y + 0.5) / T) * ph;
+        for (let x = 0; x < T; x++) {
+          const sx = x0s + ((x + 0.5) / T) * pw;
+          if (sampleMask(sx, sy) >= 0.5) texMask[y * T + x] = 1;
+        }
+      }
+      const visited = new Uint8Array(texMask);
+      const queue = new Int32Array(TT);
+      let qh = 0, qt = 0;
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        const i = y * T + x;
+        if (!texMask[i]) continue;
+        const out = (x > 0 && !texMask[i - 1]) || (x < T - 1 && !texMask[i + 1]) || (y > 0 && !texMask[i - T]) || (y < T - 1 && !texMask[i + T]);
+        if (out) queue[qt++] = i;
+      }
+      if (!qt) return false;
+      while (qh < qt) {
+        const cur = queue[qh++], cx = cur % T, cy = (cur - cx) / T;
+        const ns = [cx > 0 ? cur - 1 : -1, cx < T - 1 ? cur + 1 : -1, cy > 0 ? cur - T : -1, cy < T - 1 ? cur + T : -1];
+        for (let k = 0; k < 4; k++) {
+          const n = ns[k]; if (n < 0 || visited[n]) continue;
+          const nx = n % T, ny = (n - nx) / T;
+          const nn = [nx > 0 ? n - 1 : -1, nx < T - 1 ? n + 1 : -1, ny > 0 ? n - T : -1, ny < T - 1 ? n + T : -1];
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let q = 0; q < 4; q++) {
+            const m = nn[q]; if (m < 0 || !visited[m]) continue;
+            const mo = m * 4; sr += texData[mo]; sg += texData[mo + 1]; sb += texData[mo + 2]; cnt++;
+          }
+          if (!cnt) continue;
+          const o = n * 4;
+          texData[o] = Math.round(sr / cnt); texData[o + 1] = Math.round(sg / cnt); texData[o + 2] = Math.round(sb / cnt); texData[o + 3] = 255;
+          visited[n] = 1; queue[qt++] = n;
+        }
+      }
+      return true;
+    }
+
+    // Чистый численный расчёт рельефа: выравнивание света, подавление зерна,
+    // карта высот, ручные правки, сглаживание и карта нормалей высокого разрешения.
+    // Может выполняться как в основном потоке, так и в Web Worker (см. runReliefHeavyCompute).
+    function reliefHeavyCompute(input) {
+      const R = input.R, T = input.T, inside = input.inside, rad = input.rad, grn = input.grn, blu = input.blu;
+      const lum = input.lum, dist = input.dist, texData = input.texData, opts = input.opts || {}, manualEdit = input.manualEdit || null;
+      const R2 = R * R;
+      const flatten = opts.flatten !== false, enhance = opts.enhance !== false, invert = !!opts.invert;
+      const smoothPasses = Math.max(0, Math.min(30, opts.smoothPasses | 0));
+      const amp = opts.amp, baseThick = opts.baseThick;
+      const clamp01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+      const softShrink = (d, thr) => d > thr ? d - thr : d < -thr ? d + thr : 0;
+
+      let insideCount = 0;
+      for (let i = 0; i < R2; i++) if (inside[i]) insideCount++;
+
+      // 1. Лёгкое сглаживание яркости по маске (3×3)
+      const tmpLum = new Float32Array(R2), smoothLum = new Float32Array(R2);
+      const blurDir = (src, dst, horizontal) => {
+        for (let gy = 0; gy < R; gy++) for (let gx = 0; gx < R; gx++) {
+          const i = gy * R + gx;
+          if (!inside[i]) { dst[i] = 0; continue; }
+          let sum = src[i] * 2, wsum = 2;
+          if (horizontal) {
+            if (gx > 0 && inside[i - 1]) { sum += src[i - 1]; wsum++; }
+            if (gx < R - 1 && inside[i + 1]) { sum += src[i + 1]; wsum++; }
+          } else {
+            if (gy > 0 && inside[i - R]) { sum += src[i - R]; wsum++; }
+            if (gy < R - 1 && inside[i + R]) { sum += src[i + R]; wsum++; }
+          }
+          dst[i] = sum / wsum;
+        }
+      };
+      blurDir(lum, tmpLum, true); blurDir(tmpLum, smoothLum, false);
+
+      // 2. Подавление зерна бумаги/JPEG: оцениваем высокочастотный шум и мягко отсекаем его
+      const detail = new Float32Array(R2);
+      const absSamples = [];
+      for (let i = 0; i < R2; i++) {
+        if (!inside[i]) continue;
+        const d = lum[i] - smoothLum[i];
+        detail[i] = d;
+        absSamples.push(Math.abs(d));
+      }
+      absSamples.sort((a, b) => a - b);
+      const noiseLevel = absSamples.length ? absSamples[Math.floor(0.55 * (absSamples.length - 1))] : 0.008;
+      const noiseThr = Math.max(0.004, noiseLevel * 1.12);
+      const softDetail = new Float32Array(R2), lumDen = new Float32Array(R2);
+      for (let i = 0; i < R2; i++) {
+        if (!inside[i]) continue;
+        const sd = softShrink(detail[i], noiseThr);
+        softDetail[i] = sd;
+        lumDen[i] = clamp01(smoothLum[i] + sd);
+      }
+
+      // 3. Выравнивание освещения: низкочастотный фон вычитаем из яркости
+      let lumFlat = lumDen;
+      if (flatten) {
+        const boxMasked = (src, horizontal, radius) => {
+          const out = new Float32Array(R2);
+          if (horizontal) {
+            for (let y = 0; y < R; y++) {
+              let sum = 0, cnt = 0;
+              for (let k = 0; k <= radius && k < R; k++) { const j = y * R + k; if (inside[j]) { sum += src[j]; cnt++; } }
+              for (let x = 0; x < R; x++) {
+                const i = y * R + x;
+                out[i] = cnt ? sum / cnt : 0;
+                const rem = x - radius; if (rem >= 0) { const j = y * R + rem; if (inside[j]) { sum -= src[j]; cnt--; } }
+                const add = x + radius + 1; if (add < R) { const j = y * R + add; if (inside[j]) { sum += src[j]; cnt++; } }
+              }
+            }
+          } else {
+            for (let x = 0; x < R; x++) {
+              let sum = 0, cnt = 0;
+              for (let k = 0; k <= radius && k < R; k++) { const j = k * R + x; if (inside[j]) { sum += src[j]; cnt++; } }
+              for (let y = 0; y < R; y++) {
+                const i = y * R + x;
+                out[i] = cnt ? sum / cnt : 0;
+                const rem = y - radius; if (rem >= 0) { const j = rem * R + x; if (inside[j]) { sum -= src[j]; cnt--; } }
+                const add = y + radius + 1; if (add < R) { const j = add * R + x; if (inside[j]) { sum += src[j]; cnt++; } }
+              }
+            }
+          }
+          return out;
+        };
+        const radius = Math.max(4, Math.round(R * 0.11));
+        let cur = lumDen;
+        for (let pass = 0; pass < 2; pass++) {
+          const h = boxMasked(cur, true, radius);
+          cur = boxMasked(h, false, radius);
+        }
+        const bg = cur;
+        let sumBg = 0, cntBg = 0;
+        for (let i = 0; i < R2; i++) if (inside[i]) { sumBg += bg[i]; cntBg++; }
+        const meanBg = cntBg ? sumBg / cntBg : 0.5;
+        lumFlat = new Float32Array(R2);
+        for (let i = 0; i < R2; i++) if (inside[i]) lumFlat[i] = clamp01(lumDen[i] - (bg[i] - meanBg));
+      }
+
+      // 4. Авто-контраст по перцентилям
+      const vals = new Float32Array(insideCount);
+      let vp = 0;
+      for (let i = 0; i < R2; i++) if (inside[i]) vals[vp++] = lumFlat[i];
+      vals.sort();
+      const pick = (q) => vals.length ? vals[Math.max(0, Math.min(vals.length - 1, Math.floor(q * (vals.length - 1))))] : 0.5;
+      const p2 = pick(0.02), p98 = pick(0.98), range = Math.max(0.055, p98 - p2);
+
+      // 5. Цветные границы (даже при одинаковой яркости соседей)
+      let edgeArr = null, edgeRef = 0.1;
+      if (enhance) {
+        edgeArr = new Float32Array(R2);
+        const edgeVals = new Float32Array(insideCount);
+        let ep = 0;
+        for (let gy = 0; gy < R; gy++) for (let gx = 0; gx < R; gx++) {
+          const i = gy * R + gx;
+          if (!inside[i]) continue;
+          const l = gx > 0 && inside[i - 1] ? i - 1 : i;
+          const r = gx < R - 1 && inside[i + 1] ? i + 1 : i;
+          const u = gy > 0 && inside[i - R] ? i - R : i;
+          const d = gy < R - 1 && inside[i + R] ? i + R : i;
+          const drx = rad[r] - rad[l], dgx = grn[r] - grn[l], dbx = blu[r] - blu[l];
+          const dry = rad[d] - rad[u], dgy = grn[d] - grn[u], dby = blu[d] - blu[u];
+          const e = Math.sqrt(drx * drx + dgx * dgx + dbx * dbx + dry * dry + dgy * dgy + dby * dby) / 255;
+          edgeArr[i] = e; edgeVals[ep++] = e;
+        }
+        const sortedEdge = edgeVals.subarray(0, ep);
+        sortedEdge.sort();
+        edgeRef = Math.max(0.035, ep ? sortedEdge[Math.floor(0.94 * (ep - 1))] : 0.1);
+      }
+
+      // 6. Карта высот: яркость + локальный контраст + тиснение границ рисунка
+      const edgeW = Math.max(3, R * 0.045);
+      const basePre = new Float32Array(R2);
+      for (let i = 0; i < R2; i++) {
+        if (!inside[i]) continue;
+        let t = (lumFlat[i] - p2) / range;
+        if (enhance) t += (softDetail[i] / range) * 0.55 + Math.min(1, edgeArr[i] / edgeRef) * 0.22;
+        t = clamp01(t);
+        if (invert) t = 1 - t;
+        let taper = clamp01((dist[i] - 1) / edgeW);
+        taper = taper * taper * (3 - 2 * taper);
+        basePre[i] = baseThick + amp * taper * t;
+      }
+
+      // 6b. Ручные правки кистями: подготовка выборки поля E×E (накладываются после сглаживания,
+      //     чтобы кисть «поднять/опустить» не размывалась проходами сглаживания)
+      let zCur = new Float32Array(basePre);
+      const hasEdit = manualEdit && manualEdit.E > 1 && manualEdit.data && manualEdit.data.length === manualEdit.E * manualEdit.E;
+      const sampleEdit = hasEdit ? (function (edit, E) {
+        return function (fx, fy) {
+          const ex = fx * (E - 1), ey = fy * (E - 1);
+          if (ex < 0 || ey < 0 || ex > E - 1 || ey > E - 1) return 0;
+          const x0 = Math.floor(ex), y0 = Math.floor(ey), x1 = Math.min(E - 1, x0 + 1), y1 = Math.min(E - 1, y0 + 1);
+          const tx = ex - x0, ty = ey - y0;
+          return (edit[y0 * E + x0] * (1 - tx) + edit[y0 * E + x1] * tx) * (1 - ty)
+               + (edit[y1 * E + x0] * (1 - tx) + edit[y1 * E + x1] * tx) * ty;
+        };
+      })(manualEdit.data, manualEdit.E) : null;
+      // 7. Сглаживание геометрии (число проходов из ползунка)
+      let zTmp = new Float32Array(R2);
+      for (let pass = 0; pass < smoothPasses; pass++) {
+        for (let gy = 0; gy < R; gy++) for (let gx = 0; gx < R; gx++) {
+          const i = gy * R + gx;
+          if (!inside[i]) { zTmp[i] = 0; continue; }
+          const l = gx > 0 && inside[i - 1], r = gx < R - 1 && inside[i + 1], u = gy > 0 && inside[i - R], d = gy < R - 1 && inside[i + R];
+          let sum = zCur[i] * 4, wsum = 4;
+          if (l) { sum += zCur[i - 1] * 2; wsum += 2; }
+          if (r) { sum += zCur[i + 1] * 2; wsum += 2; }
+          if (u) { sum += zCur[i - R] * 2; wsum += 2; }
+          if (d) { sum += zCur[i + R] * 2; wsum += 2; }
+          if (l && u) { sum += zCur[i - R - 1]; wsum++; }
+          if (r && u) { sum += zCur[i - R + 1]; wsum++; }
+          if (l && d) { sum += zCur[i + R - 1]; wsum++; }
+          if (r && d) { sum += zCur[i + R + 1]; wsum++; }
+          zTmp[i] = sum / wsum;
+        }
+        const sw = zCur; zCur = zTmp; zTmp = sw;
+      }
+      const zBase = new Float32Array(zCur);
+      let zFront = zBase;
+      if (hasEdit) {
+        zFront = new Float32Array(zBase);
+        for (let gy = 0; gy < R; gy++) for (let gx = 0; gx < R; gx++) {
+          const i = gy * R + gx;
+          if (!inside[i]) continue;
+          const e = sampleEdit(gx / (R - 1), gy / (R - 1));
+          if (e) zFront[i] = Math.max(0.02, zBase[i] + e * amp);
+        }
+      }
+      if (opts.skipNormal) return { basePre: basePre, zBase: zBase, zFront: zFront, nrmData: null, p2: p2, range: range };
+
+      // 8. Карта нормалей высокого разрешения (T×T)
+      const TT = T * T;
+      const lumT = new Float32Array(TT), blurT = new Float32Array(TT), hT = new Float32Array(TT);
+      for (let i = 0; i < TT; i++) {
+        const o = i * 4;
+        lumT[i] = (0.299 * texData[o] + 0.587 * texData[o + 1] + 0.114 * texData[o + 2]) / 255;
+      }
+      let aT = lumT, bT = blurT;
+      for (let pass = 0; pass < 2; pass++) {
+        const horiz = pass === 0;
+        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+          const i = y * T + x;
+          let s = aT[i] * 2, w = 2;
+          if (horiz) { if (x > 0) { s += aT[i - 1]; w++; } if (x < T - 1) { s += aT[i + 1]; w++; } }
+          else { if (y > 0) { s += aT[i - T]; w++; } if (y < T - 1) { s += aT[i + T]; w++; } }
+          bT[i] = s / w;
+        }
+        const sw = aT; aT = bT; bT = sw;
+      }
+      const detailT = new Float32Array(TT);
+      const absTS = [];
+      const stepTS = Math.max(1, Math.floor(TT / 24000));
+      for (let i = 0; i < TT; i++) {
+        const d = lumT[i] - aT[i];
+        detailT[i] = d;
+        if (i % stepTS === 0) absTS.push(Math.abs(d));
+      }
+      absTS.sort((a, b) => a - b);
+      const noiseT = Math.max(0.004, (absTS.length ? absTS[Math.floor(0.55 * (absTS.length - 1))] : 0.008) * 1.12);
+      const softDetailT = new Float32Array(TT);
+      for (let i = 0; i < TT; i++) softDetailT[i] = softShrink(detailT[i], noiseT);
+
+      const edgeColorAt = (i) => {
+        const x = i % T, y = (i - x) / T;
+        const xl = (x > 0 ? i - 1 : i) * 4, xr = (x < T - 1 ? i + 1 : i) * 4, yu = (y > 0 ? i - T : i) * 4, yd = (y < T - 1 ? i + T : i) * 4;
+        const dxr = texData[xr] - texData[xl], dxg = texData[xr + 1] - texData[xl + 1], dxb = texData[xr + 2] - texData[xl + 2];
+        const dyr = texData[yd] - texData[yu], dyg = texData[yd + 1] - texData[yu + 1], dyb = texData[yd + 2] - texData[yu + 2];
+        return Math.sqrt(dxr * dxr + dxg * dxg + dxb * dxb + dyr * dyr + dyg * dyg + dyb * dyb) / 255;
+      };
+      const eSamples = [];
+      const eStep = Math.max(2, Math.floor(T / 256));
+      for (let y = 1; y < T - 1; y += eStep) for (let x = 1; x < T - 1; x += eStep) eSamples.push(edgeColorAt(y * T + x));
+      eSamples.sort((u, v) => u - v);
+      const edgeRefT = Math.max(0.04, eSamples.length ? eSamples[Math.floor(0.94 * (eSamples.length - 1))] : 0.12);
+
+      for (let i = 0; i < TT; i++) {
+        let t = (lumT[i] - p2) / range;
+        if (enhance) t += (softDetailT[i] / range) * 0.5 + Math.min(1, edgeColorAt(i) / edgeRefT) * 0.16;
+        t = clamp01(t);
+        if (invert) t = 1 - t;
+        hT[i] = t;
+      }
+      const hS = new Float32Array(TT);
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        const i = y * T + x;
+        let s = hT[i] * 4, w = 4;
+        if (x > 0) { s += hT[i - 1] * 2; w += 2; } if (x < T - 1) { s += hT[i + 1] * 2; w += 2; }
+        if (y > 0) { s += hT[i - T] * 2; w += 2; } if (y < T - 1) { s += hT[i + T] * 2; w += 2; }
+        if (x > 0 && y > 0) { s += hT[i - T - 1]; w++; } if (x < T - 1 && y > 0) { s += hT[i - T + 1]; w++; }
+        if (x > 0 && y < T - 1) { s += hT[i + T - 1]; w++; } if (x < T - 1 && y < T - 1) { s += hT[i + T + 1]; w++; }
+        hS[i] = s / w;
+      }
+      if (hasEdit) {
+        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+          const e = sampleEdit(x / (T - 1), y / (T - 1));
+          if (e) {
+            const i = y * T + x;
+            hS[i] = Math.max(0, Math.min(1.3, hS[i] + e * 0.85));
+          }
+        }
+      }
+      const nrmData = new Uint8ClampedArray(TT * 4);
+      const NSTR = opts.NSTR != null ? opts.NSTR : 2.8;
+      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+        const i = y * T + x;
+        const xl = x > 0 ? i - 1 : i, xr = x < T - 1 ? i + 1 : i, yu = y > 0 ? i - T : i, yd = y < T - 1 ? i + T : i;
+        const dx = (hS[xr] - hS[xl]) * 0.5, dy = (hS[yd] - hS[yu]) * 0.5;
+        const nx = -dx * NSTR, ny = dy * NSTR;
+        const il = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+        const o = i * 4;
+        nrmData[o] = Math.round((nx * il * 0.5 + 0.5) * 255);
+        nrmData[o + 1] = Math.round((ny * il * 0.5 + 0.5) * 255);
+        nrmData[o + 2] = Math.round((il * 0.5 + 0.5) * 255);
+        nrmData[o + 3] = 255;
+      }
+      return { basePre: basePre, zBase: zBase, zFront: zFront, nrmData: nrmData, p2: p2, range: range };
+    }
+
+    function runReliefHeavyCompute(payload, useWorker) {
+      if (!useWorker || typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined') {
+        LAST_RELIEF_WORKER_USED = false;
+        return Promise.resolve().then(() => reliefHeavyCompute(payload));
+      }
+      return new Promise((resolve) => {
+        let settled = false, url = '', worker = null;
+        const finish = (res) => {
+          if (settled) return;
+          settled = true;
+          try { if (worker) worker.terminate(); } catch (e) {}
+          try { if (url) URL.revokeObjectURL(url); } catch (e) {}
+          resolve(res);
+        };
+        try {
+          const code = 'self.onmessage = function(e) { try { var fn = (' + reliefHeavyCompute.toString() + '); var res = fn(e.data); var tr = []; if (res.basePre) tr.push(res.basePre.buffer); if (res.zFront) tr.push(res.zFront.buffer); if (res.nrmData) tr.push(res.nrmData.buffer); self.postMessage({ ok: true, res: res }, tr); } catch (err) { self.postMessage({ ok: false, error: String(err && err.message || err) }); } };';
+          const blob = new Blob([code], { type: 'application/javascript' });
+          url = URL.createObjectURL(blob);
+          worker = new Worker(url);
+          worker.onmessage = (ev) => {
+            const d = ev.data;
+            if (d && d.ok && d.res) { LAST_RELIEF_WORKER_USED = true; finish(d.res); }
+            else { console.warn('Relief worker fallback:', d && d.error); LAST_RELIEF_WORKER_USED = false; finish(reliefHeavyCompute(payload)); }
+          };
+          worker.onerror = (err) => {
+            console.warn('Relief worker error, fallback:', err && err.message);
+            LAST_RELIEF_WORKER_USED = false;
+            finish(reliefHeavyCompute(payload));
+          };
+          worker.postMessage(payload);
+        } catch (err) {
+          console.warn('Relief worker unavailable, fallback:', err && err.message);
+          LAST_RELIEF_WORKER_USED = false;
+          finish(reliefHeavyCompute(payload));
+        }
+      });
+    }
+
+    function photoMaskSignature(photo) {
+      const m = photo && photo.customMask;
+      if (!m || !m.length) return '0';
+      let h = 2166136261;
+      for (let i = 0; i < m.length; i++) { h ^= m[i]; h = Math.imul(h, 16777619); }
+      return m.length + ':' + (h >>> 0).toString(36);
+    }
+
+    function reliefEditCacheKey(frontPhoto) {
+      return [
+        frontPhoto.id || '', frontPhoto.dataUrl.length, photoMaskSignature(frontPhoto),
+        APP_STATE.reliefRectify !== false ? 1 : 0, APP_STATE.reliefRotate || 0,
+        APP_STATE.reliefFill !== false ? 1 : 0, APP_STATE.reliefEnhance !== false ? 1 : 0, APP_STATE.reliefInvert ? 1 : 0,
+        APP_STATE.reliefFlatten !== false ? 1 : 0, APP_STATE.reliefCleanEdge !== false ? 1 : 0,
+        APP_STATE.reliefStrength, APP_STATE.reliefSmooth, APP_STATE.reliefBaseThick,
+        APP_STATE.bgThreshold, APP_STATE.scanAutoBg !== false ? 1 : 0,
+        APP_STATE.depthScale, APP_STATE.detailLevel, 'v3'
+      ].join('|');
+    }
+
+    async function buildLocalRelief3D(photos, options = {}) {
+      const frontPhotoRaw = photos.find(p => p.angle === 'front') || photos[0];
+      const frontPhoto = await getReliefPreparedPhoto(frontPhotoRaw);
       const mode = APP_STATE.detailLevel, tier = APP_STATE.gpuProfile.tier;
+      const editorOnly = Boolean(options.editorOnly);
 
-      // 1. Анализ фото в высоком разрешении: в 1.5–2 раза мельче ячейки сетки,
-      //    поэтому контур силуэта получается плавным, без пиксельной «лесенки»
+      // 1. Анализ фото в высоком разрешении (после авто-выпрямления и поворота)
       const S = mode === 'pro' ? 512 : 384;
-      const a = await analyzePhotoForPhotogrammetry({ ...frontPhoto, angle: 'front' }, APP_STATE.bgThreshold, S);
-      showMaskPreviews([a]); setCroppedPhotoTextureFromUrl(a.croppedUrl);
+      let bgThr = APP_STATE.bgThreshold;
+      if (APP_STATE.scanAutoBg !== false && !frontPhotoRaw.customMask) {
+        try {
+          bgThr = await findAutoBgThreshold({ ...frontPhoto, angle: 'front' }, 128);
+          APP_STATE.bgThreshold = bgThr;
+          syncBgSliderUI();
+        } catch (e) { bgThr = APP_STATE.bgThreshold; }
+      }
+      const a = await analyzePhotoForPhotogrammetry({ ...frontPhoto, angle: 'front' }, bgThr, S);
+      if (!editorOnly) { showMaskPreviews([a]); setCroppedPhotoTextureFromUrl(a.croppedUrl); }
 
-      // Силуэт: «сплошной рисунок» сохраняет белые/светлые участки внутри контура,
-      // обычный режим вырезает замкнутые дырки фона (как в 3D-скане).
+      // Силуэт: «сплошной рисунок» сохраняет белые/светлые участки внутри контура
       const useFill = APP_STATE.reliefFill !== false;
-      const maskSrc = (useFill && a.fillMask && a.fillMask.length === S * S) ? a.fillMask : a.rawMask;
-      if (!maskSrc || maskSrc.length !== S * S) throw new Error('Не удалось получить маску фото для рельефа.');
+      const maskRaw = (useFill && a.fillMask && a.fillMask.length === S * S) ? a.fillMask : a.rawMask;
+      if (!maskRaw || maskRaw.length !== S * S) throw new Error('Не удалось получить маску фото для рельефа.');
+      const cleanEdge = APP_STATE.reliefCleanEdge !== false;
+      const maskSrc = cleanEdge ? smoothAndErodeMask(maskRaw, S) : maskRaw;
 
       // 2. Границы объекта в сетке анализа S×S
       let minX = S, minY = S, maxX = -1, maxY = -1;
@@ -2495,6 +3712,16 @@
              + (maskSrc[y1 * S + x0] * (1 - tx) + maskSrc[y1 * S + x1] * tx) * ty;
       };
 
+      // Чистый край: цвет фона текстуры продолжаем от ближайшего края рисунка
+      if (cleanEdge) {
+        const changed = bleedTextureColors(texData, T, maskSrc, S, x0s, y0s, pw, ph);
+        if (changed) {
+          const im = tctx.createImageData(T, T);
+          im.data.set(texData);
+          tctx.putImageData(im, 0, 0);
+        }
+      }
+
       const inside = new Uint8Array(R2), rad = new Float32Array(R2), grn = new Float32Array(R2), blu = new Float32Array(R2), lum = new Float32Array(R2);
       let insideCount = 0;
       for (let gy = 0; gy < R; gy++) {
@@ -2511,52 +3738,7 @@
       }
       if (insideCount < 16) throw new Error('Слишком маленькая область объекта для рельефа — поправь маску.');
 
-      // 5. Мягкое сглаживание яркости и авто-контраст по перцентилям
-      const tmpLum = new Float32Array(R2), smoothLum = new Float32Array(R2);
-      const blurDir = (src, dst, horizontal) => {
-        for (let gy = 0; gy < R; gy++) for (let gx = 0; gx < R; gx++) {
-          const i = gy * R + gx;
-          if (!inside[i]) { dst[i] = 0; continue; }
-          let sum = src[i] * 2, wsum = 2;
-          if (horizontal) {
-            if (gx > 0 && inside[i - 1]) { sum += src[i - 1]; wsum++; }
-            if (gx < R - 1 && inside[i + 1]) { sum += src[i + 1]; wsum++; }
-          } else {
-            if (gy > 0 && inside[i - R]) { sum += src[i - R]; wsum++; }
-            if (gy < R - 1 && inside[i + R]) { sum += src[i + R]; wsum++; }
-          }
-          dst[i] = sum / wsum;
-        }
-      };
-      blurDir(lum, tmpLum, true); blurDir(tmpLum, smoothLum, false);
-
-      const vals = new Float32Array(insideCount);
-      let vp = 0;
-      for (let i = 0; i < R2; i++) if (inside[i]) vals[vp++] = lum[i];
-      vals.sort();
-      const pick = (q) => vals[Math.max(0, Math.min(vals.length - 1, Math.floor(q * (vals.length - 1))))];
-      const p2 = pick(0.02), p98 = pick(0.98);
-      const range = Math.max(0.055, p98 - p2);
-
-      // Цветные границы (даже при одинаковой яркости соседей) — для тиснения линий рисунка
-      const edgeArr = new Float32Array(R2), edgeVals = new Float32Array(insideCount);
-      let ep = 0;
-      for (let gy = 0; gy < R; gy++) for (let gx = 0; gx < R; gx++) {
-        const i = gy * R + gx;
-        if (!inside[i]) continue;
-        const l = gx > 0 && inside[i - 1] ? i - 1 : i;
-        const r = gx < R - 1 && inside[i + 1] ? i + 1 : i;
-        const u = gy > 0 && inside[i - R] ? i - R : i;
-        const d = gy < R - 1 && inside[i + R] ? i + R : i;
-        const drx = rad[r] - rad[l], dgx = grn[r] - grn[l], dbx = blu[r] - blu[l];
-        const dry = rad[d] - rad[u], dgy = grn[d] - grn[u], dby = blu[d] - blu[u];
-        const e = Math.sqrt(drx * drx + dgx * dgx + dbx * dbx + dry * dry + dgy * dgy + dby * dby) / 255;
-        edgeArr[i] = e; edgeVals[ep++] = e;
-      }
-      edgeVals.sort();
-      const edgeRef = Math.max(0.035, edgeVals.length ? edgeVals[Math.floor(0.94 * (edgeVals.length - 1))] : 0.1);
-
-      // 6. Дистанция до края силуэта: плавный бортик, переходящий в стенку
+      // 5. Дистанция до края силуэта: плавный бортик, переходящий в стенку
       const INF = 1e9, dist = new Float32Array(R2);
       for (let i = 0; i < R2; i++) dist[i] = inside[i] ? INF : 0;
       for (let gy = 1; gy < R - 1; gy++) for (let gx = 1; gx < R - 1; gx++) {
@@ -2568,123 +3750,53 @@
         if (inside[i]) dist[i] = Math.min(dist[i], dist[i + 1] + 1, dist[i + 1 + R] + 1.4142, dist[i + R] + 1, dist[i - 1 + R] + 1.4142);
       }
 
-      // 7. Карта высот: яркость + локальный контраст + тиснение границ рисунка
-      const depth = APP_STATE.depthScale, baseThick = 0.10 + 0.06 * depth, amp = 0.30 * depth;
-      const edgeW = Math.max(3, R * 0.045), enhance = APP_STATE.reliefEnhance !== false, invert = Boolean(APP_STATE.reliefInvert);
-      let zCur = new Float32Array(R2);
-      for (let i = 0; i < R2; i++) {
-        if (!inside[i]) continue;
-        const rawT = (lum[i] - p2) / range;
-        let t = rawT;
-        if (enhance) t += ((lum[i] - smoothLum[i]) / range) * 0.55 + Math.min(1, edgeArr[i] / edgeRef) * 0.22;
-        t = Math.max(0, Math.min(1, t));
-        if (invert) t = 1 - t;
-        let taper = Math.max(0, Math.min(1, (dist[i] - 1) / edgeW));
-        taper = taper * taper * (3 - 2 * taper);
-        zCur[i] = baseThick + amp * taper * t;
-      }
-      // 12 проходов сглаживания геометрии (σ≈2.5 ячейки): убирают «лесенку» на крутых
-      // перепадах яркости; чёткое тиснение рисунка даёт карта нормалей высокого разрешения
-      let zTmp = new Float32Array(R2);
-      for (let pass = 0; pass < 12; pass++) {
-        for (let gy = 0; gy < R; gy++) for (let gx = 0; gx < R; gx++) {
-          const i = gy * R + gx;
-          if (!inside[i]) { zTmp[i] = 0; continue; }
-          const l = gx > 0 && inside[i - 1], r = gx < R - 1 && inside[i + 1], u = gy > 0 && inside[i - R], d = gy < R - 1 && inside[i + R];
-          let sum = zCur[i] * 4, wsum = 4;
-          if (l) { sum += zCur[i - 1] * 2; wsum += 2; }
-          if (r) { sum += zCur[i + 1] * 2; wsum += 2; }
-          if (u) { sum += zCur[i - R] * 2; wsum += 2; }
-          if (d) { sum += zCur[i + R] * 2; wsum += 2; }
-          if (l && u) { sum += zCur[i - R - 1]; wsum++; }
-          if (r && u) { sum += zCur[i - R + 1]; wsum++; }
-          if (l && d) { sum += zCur[i + R - 1]; wsum++; }
-          if (r && d) { sum += zCur[i + R + 1]; wsum++; }
-          zTmp[i] = sum / wsum;
-        }
-        const sw = zCur; zCur = zTmp; zTmp = sw;
-      }
-      const zFront = zCur;
+      const depth = APP_STATE.depthScale;
+      const strength = Math.max(0.2, Math.min(2.2, Number(APP_STATE.reliefStrength) || 1));
+      const smoothPasses = Math.max(0, Math.min(30, Math.round(Number(APP_STATE.reliefSmooth)) || 0));
+      const baseThick = Math.max(0.02, (Number(APP_STATE.reliefBaseThick) || 15) / 100);
+      const amp = 0.30 * depth * strength;
+      const NSTR = 2.8 * (0.7 + 0.3 * strength);
+      const enhance = APP_STATE.reliefEnhance !== false, invert = Boolean(APP_STATE.reliefInvert), flatten = APP_STATE.reliefFlatten !== false;
+      const manualEdit = frontPhotoRaw.reliefEdits && frontPhotoRaw.reliefEdits.data ? { E: frontPhotoRaw.reliefEdits.E, data: frontPhotoRaw.reliefEdits.data } : null;
 
-      // 7b. Карта нормалей высокого разрешения (T×T): чёткое тиснение линий, бликов и границ
-      // рисунка — не зависит от разрешения геометрии и убирает «лесенку» на крутых перепадах.
+      const useWorker = (mode === 'pro' || /android|iphone|ipad/i.test(navigator.userAgent)) && typeof Worker !== 'undefined';
+      const heavy = await runReliefHeavyCompute({
+        R, T, inside, rad, grn, blu, lum, dist, texData,
+        opts: { enhance, invert, flatten, strength, smoothPasses, baseThick, amp, NSTR, skipNormal: editorOnly },
+        manualEdit
+      }, useWorker);
+
+      const cacheKey = reliefEditCacheKey(frontPhotoRaw);
+      RELIEF_EDIT_CACHE = { key: cacheKey, R, S, inside, basePre: heavy.basePre, baseSmoothed: heavy.zBase || heavy.basePre, amp, baseThick, smoothPasses, T, frontPhotoId: frontPhotoRaw.id || '' };
+      if (editorOnly) return RELIEF_EDIT_CACHE;
+
+      const zFront = heavy.zFront;
+
+      // 6. Карта нормалей высокого разрешения (T×T)
       const nrmCanvas = document.createElement('canvas');
       nrmCanvas.width = T; nrmCanvas.height = T;
       const nctx = nrmCanvas.getContext('2d');
-      {
-        const TT = T * T;
-        const lumT = new Float32Array(TT), blurT = new Float32Array(TT), hT = new Float32Array(TT);
-        for (let i = 0; i < TT; i++) {
-          const o = i * 4;
-          lumT[i] = (0.299 * texData[o] + 0.587 * texData[o + 1] + 0.114 * texData[o + 2]) / 255;
-        }
-        // сглаженная яркость (раздельные проходы [1 2 1] по X и Y)
-        let aT = lumT, bT = blurT;
-        for (let pass = 0; pass < 2; pass++) {
-          const horiz = pass === 0;
-          for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
-            const i = y * T + x;
-            let s = aT[i] * 2, w = 2;
-            if (horiz) { if (x > 0) { s += aT[i - 1]; w++; } if (x < T - 1) { s += aT[i + 1]; w++; } }
-            else { if (y > 0) { s += aT[i - T]; w++; } if (y < T - 1) { s += aT[i + T]; w++; } }
-            bT[i] = s / w;
-          }
-          const sw = aT; aT = bT; bT = sw;
-        }
-        // порог цветных границ на разрешении текстуры (каждый 3-й пиксель)
-        const edgeColorAt = (i) => {
-          const x = i % T, y = (i - x) / T;
-          const xl = (x > 0 ? i - 1 : i) * 4, xr = (x < T - 1 ? i + 1 : i) * 4, yu = (y > 0 ? i - T : i) * 4, yd = (y < T - 1 ? i + T : i) * 4;
-          const dxr = texData[xr] - texData[xl], dxg = texData[xr + 1] - texData[xl + 1], dxb = texData[xr + 2] - texData[xl + 2];
-          const dyr = texData[yd] - texData[yu], dyg = texData[yd + 1] - texData[yu + 1], dyb = texData[yd + 2] - texData[yu + 2];
-          return Math.sqrt(dxr * dxr + dxg * dxg + dxb * dxb + dyr * dyr + dyg * dyg + dyb * dyb) / 255;
-        };
-        const eSamples = [];
-        for (let y = 1; y < T - 1; y += 3) for (let x = 1; x < T - 1; x += 3) eSamples.push(edgeColorAt(y * T + x));
-        eSamples.sort((u, v) => u - v);
-        const edgeRefT = Math.max(0.04, eSamples.length ? eSamples[Math.floor(0.94 * (eSamples.length - 1))] : 0.12);
-
-        for (let i = 0; i < TT; i++) {
-          let t = (lumT[i] - p2) / range;
-          if (enhance) t += ((lumT[i] - aT[i]) / range) * 0.5 + Math.min(1, edgeColorAt(i) / edgeRefT) * 0.16;
-          t = Math.max(0, Math.min(1, t));
-          if (invert) t = 1 - t;
-          hT[i] = t;
-        }
-        // один проход 3×3 — чтобы не тиснить шум JPEG
-        const hS = new Float32Array(TT);
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
-          const i = y * T + x;
-          let s = hT[i] * 4, w = 4;
-          if (x > 0) { s += hT[i - 1] * 2; w += 2; } if (x < T - 1) { s += hT[i + 1] * 2; w += 2; }
-          if (y > 0) { s += hT[i - T] * 2; w += 2; } if (y < T - 1) { s += hT[i + T] * 2; w += 2; }
-          if (x > 0 && y > 0) { s += hT[i - T - 1]; w++; } if (x < T - 1 && y > 0) { s += hT[i - T + 1]; w++; }
-          if (x > 0 && y < T - 1) { s += hT[i + T - 1]; w++; } if (x < T - 1 && y < T - 1) { s += hT[i + T + 1]; w++; }
-          hS[i] = s / w;
-        }
+      if (heavy.nrmData) {
         const nImg = nctx.createImageData(T, T);
-        const NSTR = 2.8;
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
-          const i = y * T + x;
-          const xl = x > 0 ? i - 1 : i, xr = x < T - 1 ? i + 1 : i, yu = y > 0 ? i - T : i, yd = y < T - 1 ? i + T : i;
-          const dx = (hS[xr] - hS[xl]) * 0.5, dy = (hS[yd] - hS[yu]) * 0.5;
-          const nx = -dx * NSTR, ny = dy * NSTR;
-          const il = 1 / Math.sqrt(nx * nx + ny * ny + 1);
-          const o = i * 4;
-          nImg.data[o] = Math.round((nx * il * 0.5 + 0.5) * 255);
-          nImg.data[o + 1] = Math.round((ny * il * 0.5 + 0.5) * 255);
-          nImg.data[o + 2] = Math.round((il * 0.5 + 0.5) * 255);
-          nImg.data[o + 3] = 255;
-        }
+        nImg.data.set(heavy.nrmData);
         nctx.putImageData(nImg, 0, 0);
       }
 
+      // 7. Материал/пресет и текстура (фото, золото, серебро, бронза, гипс, пластик)
+      const presetKey = RELIEF_MATERIAL_PRESETS[APP_STATE.reliefMaterial] ? APP_STATE.reliefMaterial : 'photo';
+      const preset = RELIEF_MATERIAL_PRESETS[presetKey];
+      const reliefCanvasFinal = buildReliefTintedCanvas(texCanvas, texData, presetKey, T);
+
       // 8. Лицевая сетка (с UV под фото-текстуру) + основа (затылок и стенки)
-      const backTmp = new THREE.Color(a.avgHex || '#94a3b8').convertSRGBToLinear();
+      const avgRgb = hexToRgbTriplet(a.avgHex || '#94a3b8');
+      const backRgb = tintReliefRGB(avgRgb[0], avgRgb[1], avgRgb[2], presetKey);
+      const backTmp = new THREE.Color().setRGB(backRgb[0] / 255, backRgb[1] / 255, backRgb[2] / 255).convertSRGBToLinear();
       const backCol = [backTmp.r * 0.58, backTmp.g * 0.58, backTmp.b * 0.58];
       const worldX = (gx) => ((x0s + (gx / (R - 1)) * pw) - cxS) / span * 2;
       const worldY = (gy) => -((y0s + (gy / (R - 1)) * ph) - cyS) / span * 2;
       const tmpC = new THREE.Color();
+      const uvInset = 0.5 / T;
+      const uvFrac = (f) => uvInset + (1 - 2 * uvInset) * f;
       const fPos = [], fUv = [], fIdx = [], frontGi = [];
       const frontV = new Int32Array(R2).fill(-1);
       const getFrontVert = (gx, gy) => {
@@ -2692,7 +3804,7 @@
         if (frontV[gi] >= 0) return frontV[gi];
         const vi = fPos.length / 3;
         fPos.push(worldX(gx), worldY(gy), zFront[gi]);
-        fUv.push(gx / (R - 1), 1 - gy / (R - 1));
+        fUv.push(uvFrac(gx / (R - 1)), 1 - uvFrac(gy / (R - 1)));
         frontGi.push(gi);
         frontV[gi] = vi;
         return vi;
@@ -2724,7 +3836,7 @@
         bCol.push(backCol[0], backCol[1], backCol[2]);
       }
       for (let t = 0; t < fIdx.length; t += 3) bIdx.push(fIdx[t], fIdx[t + 2], fIdx[t + 1]);
-      // Стенки: общие вершины по контуру (плавные нормали), цвет сверху — как на фото
+      // Стенки: общие вершины по контуру (плавные нормали), цвет сверху — как на фото/в материале
       const wallTop = new Map(), wallBottom = new Map();
       const getWallVert = (vi, top) => {
         const map = top ? wallTop : wallBottom;
@@ -2734,7 +3846,8 @@
         if (top) {
           bPos.push(fPos[vi * 3], fPos[vi * 3 + 1], fPos[vi * 3 + 2]);
           const gi = frontGi[vi];
-          tmpC.setRGB(rad[gi] / 255, grn[gi] / 255, blu[gi] / 255).convertSRGBToLinear();
+          const trgb = tintReliefRGB(rad[gi] | 0, grn[gi] | 0, blu[gi] | 0, presetKey);
+          tmpC.setRGB(trgb[0] / 255, trgb[1] / 255, trgb[2] / 255).convertSRGBToLinear();
           bCol.push(tmpC.r, tmpC.g, tmpC.b);
         } else {
           bPos.push(fPos[vi * 3], fPos[vi * 3 + 1], 0);
@@ -2767,7 +3880,7 @@
       const bNormals = new Float32Array(baseGeo.attributes.normal.array);
       baseGeo.dispose();
 
-      const reliefTex = new THREE.CanvasTexture(texCanvas);
+      const reliefTex = new THREE.CanvasTexture(reliefCanvasFinal);
       reliefTex.encoding = THREE.sRGBEncoding;
       reliefTex.wrapS = reliefTex.wrapT = THREE.ClampToEdgeWrapping;
       reliefTex.anisotropy = (renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
@@ -2777,33 +3890,224 @@
       reliefNrm.anisotropy = reliefTex.anisotropy;
       reliefNrm.needsUpdate = true;
 
+      const ns = Math.max(0.35, Math.min(2.2, strength));
       const geoId = 'relief_' + Date.now();
       SCANNED_MESH_STORE[geoId + '_front'] = {
         positions: fPosArr, normals: fNormals, uvs: fUvArr, indices: fIdxArr,
         maps: { map: reliefTex, normalMap: reliefNrm }, hasTexture: true,
-        material: { normalScale: [1, 1] }
+        material: { normalScale: [ns, ns], roughness: preset.roughness, metalness: preset.metalness },
+        reliefSolid: true, reliefPairId: geoId, reliefFront: true, reliefBaseThick: baseThick, reliefPreset: presetKey
       };
-      SCANNED_MESH_STORE[geoId + '_base'] = { positions: bPosArr, normals: bNormals, colors: bColArr, indices: bIdxArr };
+      SCANNED_MESH_STORE[geoId + '_base'] = {
+        positions: bPosArr, normals: bNormals, colors: bColArr, indices: bIdxArr,
+        reliefSolid: true, reliefPairId: geoId, reliefBaseThick: baseThick, reliefPreset: presetKey
+      };
 
       const partPos = { x: 0, y: 1.0, z: 0 };
+      const editsInfo = manualEdit ? ', ручная доводка кистями' : '';
+      const matInfo = presetKey !== 'photo' ? `, материал «${preset.label}»` : '';
+      const workerInfo = LAST_RELIEF_WORKER_USED ? ', расчёт в Web Worker' : '';
       return {
         objectName: document.getElementById('user-hint').value.trim() || '2.5D Рельеф',
         category: '2.5D Барельеф',
-        analysisNotes: `Сплошной 2.5D-рельеф (${R}×${R}, фото-рисунок ${T}×${T}): чёткая текстура с фото, объёмная основа с бортиком и затылком${enhance ? ', усиление контуров и цветных границ' : ''}${invert ? ', инвертированные высоты' : ''}${useFill ? ', сплошной рисунок' : ''}.`,
+        analysisNotes: `Сплошной 2.5D-рельеф (${R}×${R}, фото-рисунок ${T}×${T}): чёткая текстура с фото, объёмная основа ${Math.round(baseThick * 100)}% с бортиком и затылком${enhance ? ', усиление контуров и цветных границ' : ''}${flatten ? ', выравнивание света и подавление зерна' : ''}${invert ? ', инвертированные высоты' : ''}${useFill ? ', сплошной рисунок' : ''}${cleanEdge ? ', чистый край без белой каймы' : ''}${matInfo}${editsInfo}${workerInfo}.`,
         animationStyle: 'showcase', recommendedLighting: 'studio',
         parts: [
           {
             name: 'Лицевая поверхность (рисунок)', type: 'scannedMesh', scannedGeoId: geoId + '_front',
             position: { ...partPos }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 },
-            color: '#ffffff', materialTexture: 'smooth', roughness: 0.42, metalness: 0.16, opacity: 1, animationRole: 'static'
+            color: '#ffffff', materialTexture: 'smooth', roughness: preset.roughness, metalness: preset.metalness, opacity: 1, animationRole: 'static'
           },
           {
             name: 'Основа (бортик и затылок)', type: 'scannedMesh', scannedGeoId: geoId + '_base',
             position: { ...partPos }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 },
-            color: '#ffffff', materialTexture: 'smooth', roughness: 0.55, metalness: 0.1, opacity: 1, animationRole: 'static'
+            color: '#ffffff', materialTexture: 'smooth', roughness: preset.roughness, metalness: preset.metalness, opacity: 1, animationRole: 'static'
           }
         ]
       };
+    }
+
+    // ---- РУЧНАЯ ДОВОДКА РЕЛЬЕФА КИСТЯМИ ----
+    function setReliefTool(tool) {
+      RELIEF_EDITOR.tool = tool;
+      ['raise', 'lower', 'smooth', 'invert'].forEach(t => {
+        const b = document.getElementById('btn-relief-tool-' + t);
+        if (b) b.classList.toggle('active', t === tool);
+      });
+    }
+
+    function drawReliefEditorCanvas() {
+      const ed = RELIEF_EDITOR;
+      if (!ed.edit || !ed.cache) return;
+      const E = ed.E, base = ed.baseSample, inside = ed.insideSample, edit = ed.edit, amp = Math.max(0.01, ed.cache.amp);
+      const heights = new Float32Array(E * E);
+      let minZ = Infinity, maxZ = -Infinity;
+      for (let i = 0; i < E * E; i++) {
+        if (inside[i] < 0.5) continue;
+        const h = Math.max(0.02, base[i] + edit[i] * amp);
+        heights[i] = h;
+        if (h < minZ) minZ = h;
+        if (h > maxZ) maxZ = h;
+      }
+      if (!isFinite(minZ)) { minZ = 0; maxZ = 1; }
+      if (maxZ - minZ < 1e-5) maxZ = minZ + 1e-5;
+      ed.minZ = minZ; ed.maxZ = maxZ;
+      const tmp = document.createElement('canvas'); tmp.width = E; tmp.height = E;
+      const tctx = tmp.getContext('2d'), img = tctx.createImageData(E, E), d = img.data;
+      for (let i = 0; i < E * E; i++) {
+        const o = i * 4;
+        if (inside[i] < 0.5) { d[o] = 12; d[o + 1] = 18; d[o + 2] = 32; d[o + 3] = 255; continue; }
+        const zN = (heights[i] - minZ) / (maxZ - minZ);
+        let r = 35 + zN * 205, g = 42 + zN * 200, b = 60 + zN * 190;
+        const e = edit[i];
+        if (e > 0.001) { const a = Math.min(0.8, e * 0.7); r = r * (1 - a) + 255 * a; g = g * (1 - a) + 85 * a; b = b * (1 - a) + 35 * a; }
+        else if (e < -0.001) { const a = Math.min(0.8, -e * 0.7); r = r * (1 - a) + 35 * a; g = g * (1 - a) + 125 * a; b = b * (1 - a) + 255 * a; }
+        d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+      }
+      tctx.putImageData(img, 0, 0);
+      const c = document.getElementById('relief-canvas'), ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(tmp, 0, 0, c.width, c.height);
+    }
+
+    async function openReliefEditor() {
+      if (!APP_STATE.photos.length) { showToast('Сначала загрузи фото.', 'warning'); return; }
+      const frontRaw = APP_STATE.photos.find(p => p.angle === 'front') || APP_STATE.photos[0];
+      try {
+        const key = reliefEditCacheKey(frontRaw);
+        if (!RELIEF_EDIT_CACHE || RELIEF_EDIT_CACHE.key !== key) {
+          await buildLocalRelief3D(APP_STATE.photos, { editorOnly: true });
+        }
+        if (!RELIEF_EDIT_CACHE) throw new Error('Не удалось построить карту высот рельефа.');
+        const cache = RELIEF_EDIT_CACHE, E = RELIEF_EDITOR.E, R = cache.R, baseSrc = cache.baseSmoothed || cache.basePre;
+        const baseSample = new Float32Array(E * E), insideSample = new Uint8Array(E * E);
+        for (let ey = 0; ey < E; ey++) for (let ex = 0; ex < E; ex++) {
+          const fx = (ex / (E - 1)) * (R - 1), fy = (ey / (E - 1)) * (R - 1);
+          const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(R - 1, x0 + 1), y1 = Math.min(R - 1, y0 + 1);
+          const tx = fx - x0, ty = fy - y0, i = ey * E + ex;
+          const s = (cache.inside[y0 * R + x0] * (1 - tx) + cache.inside[y0 * R + x1] * tx) * (1 - ty)
+                  + (cache.inside[y1 * R + x0] * (1 - tx) + cache.inside[y1 * R + x1] * tx) * ty;
+          insideSample[i] = s >= 0.5 ? 1 : 0;
+          baseSample[i] = (baseSrc[y0 * R + x0] * (1 - tx) + baseSrc[y0 * R + x1] * tx) * (1 - ty)
+                        + (baseSrc[y1 * R + x0] * (1 - tx) + baseSrc[y1 * R + x1] * tx) * ty;
+        }
+        const edit = new Float32Array(E * E);
+        const ex = frontRaw.reliefEdits;
+        if (ex && ex.E === E && ex.data && ex.data.length === E * E) edit.set(ex.data);
+        RELIEF_EDITOR.cache = cache;
+        RELIEF_EDITOR.baseSample = baseSample;
+        RELIEF_EDITOR.insideSample = insideSample;
+        RELIEF_EDITOR.edit = edit;
+        RELIEF_EDITOR.drawing = false;
+        setReliefTool(RELIEF_EDITOR.tool || 'raise');
+        document.getElementById('relief-modal').classList.remove('hidden');
+        drawReliefEditorCanvas();
+      } catch (err) {
+        showToast(err.message || 'Ошибка доводки рельефа', 'error');
+      }
+    }
+
+    function closeReliefEditor() {
+      RELIEF_EDITOR.drawing = false;
+      const m = document.getElementById('relief-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function paintReliefAt(clientX, clientY) {
+      const ed = RELIEF_EDITOR;
+      if (!ed.edit || !ed.cache) return;
+      const c = document.getElementById('relief-canvas'), rect = c.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const E = ed.E;
+      const gx = ((clientX - rect.left) / rect.width) * (E - 1);
+      const gy = ((clientY - rect.top) / rect.height) * (E - 1);
+      const base = ed.baseSample, inside = ed.insideSample, edit = ed.edit, amp = Math.max(0.01, ed.cache.amp);
+      const r = Math.max(1, ed.brush), r2 = r * r, tool = ed.tool;
+      const x0 = Math.max(0, Math.floor(gx - r)), x1 = Math.min(E - 1, Math.ceil(gx + r));
+      const y0 = Math.max(0, Math.floor(gy - r)), y1 = Math.min(E - 1, Math.ceil(gy + r));
+      if (tool === 'raise' || tool === 'lower') {
+        const dir = tool === 'raise' ? 1 : -1;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const dx = x - gx, dy = y - gy, d2 = dx * dx + dy * dy;
+          if (d2 > r2) continue;
+          const i = y * E + x;
+          if (!inside[i]) continue;
+          const f = 1 - Math.sqrt(d2) / r;
+          edit[i] = Math.max(-2.2, Math.min(2.2, edit[i] + dir * 0.085 * (0.35 + 0.65 * f)));
+        }
+      } else if (tool === 'smooth') {
+        const hCopy = new Float32Array(E * E), newH = new Float32Array(E * E);
+        for (let i = 0; i < E * E; i++) if (inside[i]) hCopy[i] = base[i] + edit[i] * amp;
+        for (let i = 0; i < E * E; i++) newH[i] = hCopy[i];
+        let touched = false;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const dx = x - gx, dy = y - gy, d2 = dx * dx + dy * dy;
+          if (d2 > r2) continue;
+          const i = y * E + x;
+          if (!inside[i]) continue;
+          let sum = 0, cnt = 0;
+          for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+            const nx = x + ox, ny = y + oy;
+            if (nx < 0 || ny < 0 || nx >= E || ny >= E) continue;
+            const j = ny * E + nx;
+            if (inside[j]) { sum += hCopy[j]; cnt++; }
+          }
+          if (!cnt) continue;
+          const f = 1 - Math.sqrt(d2) / r;
+          newH[i] = hCopy[i] + (sum / cnt - hCopy[i]) * (0.75 * (0.35 + 0.65 * f));
+          touched = true;
+        }
+        if (touched) {
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            const dx = x - gx, dy = y - gy; if (dx * dx + dy * dy > r2) continue;
+            const i = y * E + x;
+            if (!inside[i]) continue;
+            edit[i] = Math.max(-2.2, Math.min(2.2, (newH[i] - base[i]) / amp));
+          }
+        }
+      } else if (tool === 'invert') {
+        let sumH = 0, cntH = 0;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const dx = x - gx, dy = y - gy; if (dx * dx + dy * dy > r2) continue;
+          const i = y * E + x;
+          if (!inside[i]) continue;
+          sumH += base[i] + edit[i] * amp; cntH++;
+        }
+        if (cntH) {
+          const pivot = sumH / cntH;
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            const dx = x - gx, dy = y - gy; if (dx * dx + dy * dy > r2) continue;
+            const i = y * E + x;
+            if (!inside[i]) continue;
+            const h = base[i] + edit[i] * amp;
+            const target = 2 * pivot - h;
+            edit[i] = Math.max(-2.2, Math.min(2.2, (target - base[i]) / amp));
+          }
+        }
+      }
+      drawReliefEditorCanvas();
+    }
+
+    function resetReliefEdits() {
+      const ed = RELIEF_EDITOR;
+      if (!ed.edit) return;
+      ed.edit.fill(0);
+      drawReliefEditorCanvas();
+      showToast('Правки рельефа сброшены (нажми «Применить»).', 'info');
+    }
+
+    function applyReliefEdits() {
+      const ed = RELIEF_EDITOR;
+      if (!ed.edit || !APP_STATE.photos.length) { closeReliefEditor(); return; }
+      const frontRaw = APP_STATE.photos.find(p => p.angle === 'front') || APP_STATE.photos[0];
+      let any = false;
+      for (let i = 0; i < ed.edit.length; i++) if (Math.abs(ed.edit[i]) > 1e-4) { any = true; break; }
+      if (any) frontRaw.reliefEdits = { E: ed.E, data: new Float32Array(ed.edit) };
+      else frontRaw.reliefEdits = null;
+      renderPhotoGrid();
+      closeReliefEditor();
+      showToast(any ? 'Правки рельефа применены! Пересобираем...' : 'Правки очищены, пересобираем...', 'success');
+      reconstruct3DFromPhotos();
     }
 
     // =========================================================================
@@ -4695,6 +5999,35 @@
               gltf.accessors.push({ bufferView: appendChunk(uv2Arr, 34962), componentType: 5126, count, type: "VEC2" });
             }
           }
+          let tanAcc;
+          const expMatForTangent = entry.originalMaterial;
+          if (expMatForTangent && expMatForTangent.normalMap && uvArr) {
+            try {
+              const tanGeo = new THREE.BufferGeometry();
+              tanGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+              tanGeo.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
+              tanGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+              const srcIdx = geo.index ? geo.index.array : null;
+              const tanIdx = srcIdx ? new Uint32Array(srcIdx) : new Uint32Array(count);
+              for (let i = 0; !srcIdx && i < count; i++) tanIdx[i] = i;
+              tanGeo.setIndex(new THREE.BufferAttribute(tanIdx, 1));
+              tanGeo.computeTangents();
+              const tanAttr = tanGeo.attributes.tangent;
+              if (tanAttr && tanAttr.count === count) {
+                const tanArr = new Float32Array(count * 4);
+                for (let i = 0; i < count; i++) {
+                  let tx = tanAttr.getX(i), ty = tanAttr.getY(i), tz = tanAttr.getZ(i), tw = tanAttr.getW(i) < 0 ? -1 : 1;
+                  if (!isFinite(tx) || !isFinite(ty) || !isFinite(tz)) { tx = 1; ty = 0; tz = 0; tw = 1; }
+                  const tl = Math.hypot(tx, ty, tz);
+                  if (tl < 1e-6) { tx = 1; ty = 0; tz = 0; } else { tx /= tl; ty /= tl; tz /= tl; }
+                  tanArr[i * 4] = tx; tanArr[i * 4 + 1] = ty; tanArr[i * 4 + 2] = tz; tanArr[i * 4 + 3] = tw;
+                }
+                tanAcc = gltf.accessors.length;
+                gltf.accessors.push({ bufferView: appendChunk(tanArr, 34962), componentType: 5126, count, type: "VEC4" });
+              }
+              tanGeo.dispose();
+            } catch (e) { console.warn('Tangent export skipped:', e && e.message); }
+          }
           let colAcc;
           if (geo.attributes.color) {
             const colArr = new Float32Array(count * 3), ca = geo.attributes.color;
@@ -4817,6 +6150,7 @@
           const prim = { attributes: { POSITION: posAcc, NORMAL: normAcc }, material: matIndex };
           if (uvAcc !== undefined) prim.attributes.TEXCOORD_0 = uvAcc;
           if (uv2Acc !== undefined) prim.attributes.TEXCOORD_1 = uv2Acc;
+          if (tanAcc !== undefined) prim.attributes.TANGENT = tanAcc;
           if (colAcc !== undefined) prim.attributes.COLOR_0 = colAcc;
           if (idxAcc !== undefined) prim.indices = idxAcc;
           const mi = gltf.meshes.length; gltf.meshes.push({ name: entry.part.name || `P_${idx}`, primitives: [prim] });
@@ -4867,9 +6201,22 @@
     function exportSTL() {
       if (!modelGroup || !partEntries.length) return;
       modelGroup.updateMatrixWorld(true);
-      let totalTris = 0;
+      // Рельеф — единая замкнутая деталь: лицевая поверхность и основа всегда
+      // выгружаются вместе (даже если одна из частей скрыта), одним набором треугольников.
+      const stlEntries = [], stlSeen = new Set();
+      let hasClosedRelief = false;
       partEntries.forEach(e => {
-        if (!e.mesh.visible) return;
+        if (!e.mesh.visible || stlSeen.has(e)) return;
+        stlEntries.push(e); stlSeen.add(e);
+        const rec = e.part.type === 'scannedMesh' ? SCANNED_MESH_STORE[e.part.scannedGeoId] : null;
+        if (rec && rec.reliefSolid && rec.reliefPairId) {
+          const partner = partEntries.find(pe => !stlSeen.has(pe) && pe.part.type === 'scannedMesh' &&
+            SCANNED_MESH_STORE[pe.part.scannedGeoId]?.reliefPairId === rec.reliefPairId);
+          if (partner) { stlEntries.push(partner); stlSeen.add(partner); hasClosedRelief = true; }
+        }
+      });
+      let totalTris = 0;
+      stlEntries.forEach(e => {
         const g = e.mesh.geometry;
         totalTris += g.index ? Math.floor(g.index.count / 3) : Math.floor((g.attributes.position?.count || 0) / 3);
       });
@@ -4882,8 +6229,7 @@
         [a, b, c].forEach(p => { view.setFloat32(off, p.x, true); off+=4; view.setFloat32(off, p.y, true); off+=4; view.setFloat32(off, p.z, true); off+=4; });
         view.setUint16(off, 0, true); off+=2;
       };
-      partEntries.forEach(e => {
-        if (!e.mesh.visible) return;
+      stlEntries.forEach(e => {
         const g = e.mesh.geometry, pos = g.attributes.position; if (!pos) return;
         if (g.index) {
           for (let i = 0; i < g.index.count; i += 3) {
@@ -4902,7 +6248,7 @@
         }
       });
       downloadBlob(new Blob([buf], { type:'application/octet-stream' }), `${sanitizeFilename(APP_STATE.currentBlueprint?.objectName)}.stl`);
-      showToast('Файл .STL сохранён!', 'success');
+      showToast(hasClosedRelief ? 'Файл .STL сохранён (рельеф — единая замкнутая деталь для печати)!' : 'Файл .STL сохранён!', 'success');
     }
 
     function exportPNGSnapshot() {
@@ -4982,6 +6328,56 @@
       if (chkReliefInvert) chkReliefInvert.addEventListener('change', (e) => { APP_STATE.reliefInvert = e.target.checked; });
       const chkReliefFill = document.getElementById('chk-relief-fill');
       if (chkReliefFill) chkReliefFill.addEventListener('change', (e) => { APP_STATE.reliefFill = e.target.checked; });
+      const chkReliefFlatten = document.getElementById('chk-relief-flatten');
+      if (chkReliefFlatten) chkReliefFlatten.addEventListener('change', (e) => { APP_STATE.reliefFlatten = e.target.checked; RELIEF_EDIT_CACHE = null; });
+      const chkReliefCleanEdge = document.getElementById('chk-relief-clean-edge');
+      if (chkReliefCleanEdge) chkReliefCleanEdge.addEventListener('change', (e) => { APP_STATE.reliefCleanEdge = e.target.checked; RELIEF_EDIT_CACHE = null; });
+      const chkReliefRectify = document.getElementById('chk-relief-rectify');
+      if (chkReliefRectify) chkReliefRectify.addEventListener('change', (e) => {
+        APP_STATE.reliefRectify = e.target.checked;
+        clearReliefPhotoOrientationEdits();
+        renderPhotoGrid();
+      });
+      const selReliefMat = document.getElementById('sel-relief-material');
+      if (selReliefMat) selReliefMat.addEventListener('change', (e) => { APP_STATE.reliefMaterial = e.target.value; });
+      const reliefStrengthSlider = document.getElementById('relief-strength-slider');
+      if (reliefStrengthSlider) reliefStrengthSlider.addEventListener('input', (e) => {
+        APP_STATE.reliefStrength = Math.max(0.2, Math.min(2.2, parseInt(e.target.value, 10) / 100));
+        document.getElementById('val-relief-strength').textContent = Math.round(APP_STATE.reliefStrength * 100) + '%';
+        RELIEF_EDIT_CACHE = null;
+      });
+      const reliefSmoothSlider = document.getElementById('relief-smooth-slider');
+      if (reliefSmoothSlider) reliefSmoothSlider.addEventListener('input', (e) => {
+        APP_STATE.reliefSmooth = Math.max(0, Math.min(30, parseInt(e.target.value, 10) || 0));
+        document.getElementById('val-relief-smooth').textContent = String(APP_STATE.reliefSmooth);
+        RELIEF_EDIT_CACHE = null;
+      });
+      const reliefBaseSlider = document.getElementById('relief-base-slider');
+      if (reliefBaseSlider) reliefBaseSlider.addEventListener('input', (e) => {
+        APP_STATE.reliefBaseThick = Math.max(4, Math.min(30, parseInt(e.target.value, 10) || 15));
+        document.getElementById('val-relief-base').textContent = APP_STATE.reliefBaseThick + '%';
+        RELIEF_EDIT_CACHE = null;
+      });
+      // Ручная доводка рельефа кистями
+      const rc = document.getElementById('relief-canvas');
+      if (rc) {
+        rc.addEventListener('mousedown', (e) => { RELIEF_EDITOR.drawing = true; paintReliefAt(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => { if (RELIEF_EDITOR.drawing) paintReliefAt(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', () => { RELIEF_EDITOR.drawing = false; });
+        rc.addEventListener('touchstart', (e) => { e.preventDefault(); RELIEF_EDITOR.drawing = true; paintReliefAt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+        rc.addEventListener('touchmove', (e) => { e.preventDefault(); if (RELIEF_EDITOR.drawing) paintReliefAt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+        rc.addEventListener('touchend', () => { RELIEF_EDITOR.drawing = false; });
+        rc.addEventListener('touchcancel', () => { RELIEF_EDITOR.drawing = false; });
+      }
+      const reliefBrush = document.getElementById('relief-brush-size');
+      if (reliefBrush) reliefBrush.addEventListener('input', (e) => {
+        RELIEF_EDITOR.brush = Math.max(1, parseInt(e.target.value, 10) || 10);
+        document.getElementById('val-relief-brush').textContent = String(RELIEF_EDITOR.brush);
+      });
+      const chkScanAutoBg = document.getElementById('chk-scan-auto-bg');
+      if (chkScanAutoBg) chkScanAutoBg.addEventListener('change', (e) => { APP_STATE.scanAutoBg = e.target.checked; });
+      const chkScanFillHoles = document.getElementById('chk-scan-fill-holes');
+      if (chkScanFillHoles) chkScanFillHoles.addEventListener('change', (e) => { APP_STATE.scanFillHoles = e.target.checked; });
       document.getElementById('wall-thick-slider').addEventListener('input', (e) => {
         APP_STATE.wallThicknessPct = parseInt(e.target.value, 10);
         document.getElementById('val-wall-thick').textContent = APP_STATE.wallThicknessPct + '%';
@@ -5075,6 +6471,8 @@
       loadExternalModelsDB();
       loadSessionHistory();
       bindUIEvents();
+      syncReliefUI();
+      syncBgSliderUI();
       setScanMode('lathe');
       initThreeJS();
       animate();
