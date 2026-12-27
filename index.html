@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#06080f" />
+  <meta name="theme-color" content="#0e0f0c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>3D Баловство • От игрушки до фуры</title>
+  <title>3D Баловство • Офлайн 3D-студия</title>
   <link rel="manifest" href="./manifest.json" />
   <script src="./three.min.js"></script>
   <script src="./GLTFLoader.js" onerror="window.__NO_GLTF_LOADER=true;"></script>
@@ -298,21 +298,34 @@
       .viewport-panel { display: flex !important; }
     }
   </style>
+  <link rel="stylesheet" href="./meshy.css" />
 </head>
 
 <body>
   <header class="app-header">
     <div class="brand">
-      <div class="brand-icon">🚛</div>
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 3.5 7.2v9.6L12 21.5l8.5-4.7V7.2L12 2.5Z"/><path d="M12 21.5V12M3.5 7.2 12 12l8.5-4.8"/></svg>
+      </div>
       <div class="brand-col">
         <span class="brand-title">3D Баловство</span>
-        <span class="brand-sub">От игрушки до фуры</span>
+        <span class="brand-sub">Офлайн 3D-студия</span>
       </div>
     </div>
 
-    <div class="mobile-switcher">
-      <button id="mobile-tab-studio" class="active" onclick="setMobileTab('studio')">Студия</button>
-      <button id="mobile-tab-viewport" onclick="setMobileTab('viewport')">3D Сцена</button>
+    <div class="mobile-switcher" role="tablist" aria-label="Разделы студии">
+      <button id="mobile-tab-studio" class="active" onclick="setMobileTab('studio')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5 5 5.8v5.9l6 2.3 6-2.3V5.8l-6-2.3Z"/><path d="M5 5.8 11 8l6-2.2M11 14v6"/><path d="m4 17 4-1.5M4 20h6"/></svg>
+        <span>Набор инструментов</span>
+      </button>
+      <button id="mobile-tab-viewport" onclick="setMobileTab('viewport')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="3.2"/></svg>
+        <span>Просмотрщик</span>
+      </button>
+      <button id="mobile-tab-assets" onclick="setMobileTab('assets')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+        <span>Ассеты</span>
+      </button>
     </div>
 
     <div class="header-actions">
@@ -335,26 +348,106 @@
   <main class="workspace">
     <aside id="left-panel" class="left-panel">
       <div class="studio-tabs">
-        <div class="studio-tabs-grid">
-          <button class="tab-btn active" data-tab="photo" onclick="setStudioTab('photo')">
-            <span>📸</span><span>Фото→3D</span>
+        <div class="studio-tabs-grid" role="tablist" aria-label="Инструменты">
+          <button class="tab-btn active" data-tab="agent" onclick="setStudioTab('agent')">
+            <span class="m-new-badge">NEW</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5L10 13l-5.5-2L10 9l2-5.5Z"/><path d="m18.5 15.5.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg>
+            <span>Агент</span>
+          </button>
+          <button class="tab-btn" data-tab="photo" onclick="setStudioTab('photo')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4.5 17 4.6-4.4 3.2 3 2.6-2.4 4.6 4.2"/></svg>
+            <span>Изображение</span>
           </button>
           <button class="tab-btn" data-tab="text" onclick="setStudioTab('text')">
-            <span>✨</span><span>Текст→3D</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 4 7.2v9.6l8 4.4 8-4.4V7.2l-8-4.4Z"/><path d="M4 7.2 12 11.6l8-4.4M12 21.2v-9.6"/></svg>
+            <span>Модель</span>
+          </button>
+          <button class="tab-btn" data-tab="print" onclick="setStudioTab('print')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4.5h10V8"/><rect x="4" y="8" width="16" height="8.5" rx="2"/><path d="M7 14h10v5.5H7z"/><path d="M16.8 11h.4"/></svg>
+            <span>Печать</span>
+          </button>
+          <button class="tab-btn" data-tab="animate" onclick="setStudioTab('animate')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.8" r="1.9"/><path d="m13.5 8.5-3 3.2 2.8 2.6-1.4 5.2M10.5 11.7 6 12.8M13.3 14.3l3.6 2.8M10.3 13.5l-3 5.4"/></svg>
+            <span>Оживить</span>
           </button>
           <button class="tab-btn" data-tab="editor" onclick="setStudioTab('editor')">
-            <span>🛠️</span><span>Редактор</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r="2" fill="currentColor" stroke="none"/></svg>
+            <span>Редактор</span>
           </button>
           <button class="tab-btn" data-tab="library" onclick="setStudioTab('library')">
-            <span>🗂️</span><span>История</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+            <span>Ассеты</span>
             <span id="library-count-badge" class="tab-badge hidden">0</span>
           </button>
         </div>
       </div>
 
       <div class="panel-body scroll">
+        <!-- ВКЛАДКА 0: АГЕНТ (главная + чат) -->
+        <div id="tab-agent" style="display:flex;flex-direction:column;gap:12px;">
+          <section class="m-hero" id="meshy-hero">
+            <div class="m-hero-glow" aria-hidden="true"></div>
+            <span class="m-hero-badge">✦ Офлайн-ИИ · без VPN и сервера</span>
+            <h1 class="m-hero-title">Что вы создадите<br>в 3D сегодня?</h1>
+            <p class="m-hero-sub">Опишите идею словами или загрузите фото — агент соберёт 3D-модель, проверит её для печати и оживит прямо на устройстве.</p>
+            <div class="m-hero-actions">
+              <button class="m-btn-dark" onclick="MeshyApp.focusQuickPrompt()">Начать создавать</button>
+              <button class="m-btn-ghost" onclick="MeshyApp.tryImages()">Попробовать изображения</button>
+            </div>
+          </section>
+
+          <div class="m-seg" id="agent-mode-switch">
+            <button class="m-seg-btn active" data-agent-mode="quick" onclick="MeshyApp.setMode('quick')">⚡ Быстрое создание</button>
+            <button class="m-seg-btn" data-agent-mode="chat" onclick="MeshyApp.setMode('chat')">💬 Режим агента</button>
+          </div>
+
+          <div id="agent-quick" class="m-stack">
+            <div class="m-quick-card">
+              <label class="m-field-label" for="agent-quick-prompt">Опишите, что создать</label>
+              <textarea id="agent-quick-prompt" class="textarea" placeholder="Например: синий тягач КАМАЗ с прицепом, кружка с ручкой, робот, внедорожник, ракета..."></textarea>
+              <div class="m-chip-row" id="agent-quick-chips"></div>
+              <button class="m-btn-grad" onclick="MeshyApp.quickGenerate()">✦ Генерировать</button>
+            </div>
+            <div class="m-examples">
+              <div class="row-between">
+                <span class="m-field-label">С чего начать</span>
+                <span class="pill">Локально</span>
+              </div>
+              <div class="m-example-grid" id="agent-example-grid"></div>
+            </div>
+            <div class="m-recent" id="agent-recent-box"></div>
+          </div>
+
+          <div id="agent-chat" class="m-stack hidden">
+            <div class="m-chat-log" id="agent-chat-log"></div>
+            <div class="m-chat-suggest" id="agent-chat-suggest"></div>
+            <div class="m-chat-compose">
+              <button class="m-compose-icon" id="agent-attach-btn" title="Прикрепить фото">＋</button>
+              <textarea id="agent-chat-input" rows="1" placeholder="Напишите что угодно или введите /, чтобы открыть команды"></textarea>
+              <select id="agent-tool-select" class="m-tool-select" title="Режим агента">
+                <option value="auto">Авто ⌄</option>
+                <option value="text">Текст→3D</option>
+                <option value="photo">Фото→3D</option>
+                <option value="print">Печать</option>
+                <option value="texture">Текстура</option>
+                <option value="animate">Оживить</option>
+                <option value="lowpoly">Low Poly</option>
+                <option value="export">Экспорт</option>
+              </select>
+              <button class="m-compose-icon" id="agent-mic-btn" title="Голосовой ввод">🎙</button>
+              <button class="m-send-btn" id="agent-send-btn" title="Отправить">↑</button>
+              <input id="agent-photo-input" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div id="agent-slash-menu" class="m-slash hidden"></div>
+            <div class="m-chat-foot">
+              <button class="m-mini-link" onclick="MeshyApp.clearChat()">Очистить чат</button>
+              <button class="m-mini-link" onclick="MeshyApp.setMode('quick')">← Быстрое создание</button>
+            </div>
+          </div>
+        </div>
+
         <!-- ВКЛАДКА 1: ФОТО -> 3D -->
-        <div id="tab-photo" style="display:flex;flex-direction:column;gap:11px;">
+        <div id="tab-photo" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
           <div class="section-head">
             <h2 class="section-title">Фотографии объекта (1–5)</h2>
             <span id="photo-counter" class="pill">0 / 5 фото</span>
@@ -363,8 +456,8 @@
           <div id="dropzone" class="dropzone">
             <input id="photo-input" type="file" accept="image/*" multiple class="hidden" />
             <div class="dropzone-icon">🖼️</div>
-            <p class="dropzone-title">Нажмите, чтобы выбрать 1–5 фото</p>
-            <p class="dropzone-sub">Для кружек и ваз включите «Вращение» (достаточно 1 фото). Лишний фон можно стереть пальцем.</p>
+            <p class="dropzone-title">Щёлкните / Перетащите / Вставьте фото</p>
+            <p class="dropzone-sub">.png, .jpg, .jpeg, .webp · до 5 ракурсов. Для кружек и ваз включите «Вращение» (достаточно 1 фото) — лишний фон можно стереть пальцем.</p>
           </div>
 
           <div>
@@ -574,7 +667,7 @@
           </div>
 
           <button id="btn-generate-text" class="btn primary-violet" onclick="generate3DFromText()">
-            ✨ Собрать 3D-модель
+            ✦ Генерировать 3D
           </button>
 
           <div class="card violet">
@@ -589,6 +682,122 @@
           </div>
         </div>
 
+        <!-- ВКЛАДКА: ПЕЧАТЬ (подготовка к 3D-печати) -->
+        <div id="tab-print" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="section-head">
+            <h2 class="section-title">Подготовка к 3D-печати</h2>
+            <span class="pill green">Офлайн-проверка</span>
+          </div>
+
+          <div class="card">
+            <b class="m-card-title">Принтер и материал</b>
+            <div class="grid-3">
+              <div><label class="label" for="print-bed-x">Стол X, мм</label><input id="print-bed-x" class="input" type="number" value="220" min="40" max="1000" /></div>
+              <div><label class="label" for="print-bed-y">Стол Y, мм</label><input id="print-bed-y" class="input" type="number" value="220" min="40" max="1000" /></div>
+              <div><label class="label" for="print-bed-z">Высота Z, мм</label><input id="print-bed-z" class="input" type="number" value="250" min="40" max="1000" /></div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="label" for="print-material">Материал</label>
+                <select id="print-material" class="select">
+                  <option value="pla">PLA (1.24 г/см³)</option>
+                  <option value="petg">PETG (1.27 г/см³)</option>
+                  <option value="abs">ABS (1.04 г/см³)</option>
+                  <option value="resin">Фотополимер (1.18 г/см³)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="print-infill">Заполнение, %</label>
+                <select id="print-infill" class="select">
+                  <option value="15">15% (черновое)</option>
+                  <option value="20" selected>20% (обычное)</option>
+                  <option value="40">40% (прочное)</option>
+                  <option value="100">100% (монолит)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <div class="slider-head"><span>Размер модели по длинной стороне</span><span id="val-print-size">100 мм</span></div>
+              <input id="print-size-slider" type="range" min="20" max="400" step="5" value="100" />
+            </div>
+          </div>
+
+          <button class="m-btn-grad" onclick="MeshyPrint.runCheck()">🔍 Проверить модель для печати</button>
+
+          <div id="print-report" class="card">
+            <div class="row-between">
+              <b class="m-card-title">Отчёт о печатаемости</b>
+              <span id="print-score-pill" class="pill">—</span>
+            </div>
+            <p class="hint-text" id="print-report-empty">Нажмите «Проверить модель» — проверим замкнутость, manifold, нормали, объём, вес и габариты относительно стола.</p>
+            <div id="print-checks" class="m-check-list"></div>
+            <div id="print-metrics" class="m-metrics hidden"></div>
+          </div>
+
+          <div class="grid-2">
+            <button class="btn" onclick="MeshyPrint.autoFix()">🩹 Авто-исправить</button>
+            <button class="btn" onclick="MeshyPrint.autoSplit()">✂️ Разделить на части</button>
+          </div>
+
+          <div id="print-split-box" class="card hidden">
+            <div class="row-between">
+              <b class="m-card-title">Разделение и раскладка</b>
+              <span id="print-split-pill" class="pill">—</span>
+            </div>
+            <div id="print-split-result" class="m-split-list"></div>
+            <div class="grid-2">
+              <button class="btn sm active-green" onclick="MeshyPrint.exportSplitSTLs()">📦 STL по частям (ZIP)</button>
+              <button class="btn sm" onclick="MeshyPrint.fitToBed()">📐 Вписать в стол</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <b class="m-card-title">Экспорт для слайсера</b>
+            <div class="grid-3">
+              <button class="btn sm" onclick="MeshyPrint.exportSTL()">⬇ .STL</button>
+              <button class="btn sm" onclick="MeshyPrint.export3MF()">⬇ .3MF</button>
+              <button class="btn sm" onclick="MeshyPrint.exportOBJ()">⬇ .OBJ</button>
+            </div>
+            <p class="hint-text">Цвета и PBR-текстуры сохраняются в .GLB (кнопка «Экспорт» в просмотрщике). Для 3D-печати используйте .STL / .3MF / .OBJ в миллиметрах.</p>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА: ОЖИВИТЬ (анимация модели) -->
+        <div id="tab-animate" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
+          <div class="section-head">
+            <h2 class="section-title">Оживить модель</h2>
+            <span class="pill green">Офлайн-пресеты</span>
+          </div>
+          <p class="hint-text">Выберите движение — модель на сцене начнёт двигаться. Можно записать видео или сохранить кадр.</p>
+
+          <div class="m-anim-grid" id="anim-preset-grid"></div>
+
+          <div class="card">
+            <div>
+              <div class="slider-head"><span>Скорость движения</span><span id="val-anim-preset-speed">1.0x</span></div>
+              <input id="anim-preset-speed" type="range" min="0.2" max="3" step="0.1" value="1" />
+            </div>
+            <div>
+              <div class="slider-head"><span>Амплитуда</span><span id="val-anim-preset-amp">1.0</span></div>
+              <input id="anim-preset-amp" type="range" min="0.2" max="2" step="0.1" value="1" />
+            </div>
+            <div class="grid-2">
+              <button id="btn-anim-apply" class="m-btn-grad sm" onclick="MeshyAnim.start()">▶ Оживить</button>
+              <button id="btn-anim-stop" class="btn" onclick="MeshyAnim.stop()">⏹ Стоп</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <button class="btn sm rose-soft" onclick="MeshyAnim.recordVideo()">🎬 Видео 5 сек</button>
+            <button class="btn sm" onclick="MeshyAnim.snapshot()">📸 Кадр PNG</button>
+          </div>
+
+          <div class="card">
+            <b class="m-card-title">Подсказки</b>
+            <p class="hint-text">Пресеты работают с любой моделью: параметрической, фото-сканом и рельефом. «Стоп» возвращает модель в исходное положение. В режиме «Просмотрщик» доступны PBR / Глина / Сетка и студийный рендер.</p>
+          </div>
+        </div>
+
         <!-- ВКЛАДКА 3: РЕДАКТОР -->
         <div id="tab-editor" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
           <div class="card cyan">
@@ -597,6 +806,43 @@
               <input id="refine-input" class="input select-text" type="text" placeholder="синий, золотой, карбон, стекло, неон, левитация..." />
               <button id="btn-refine" class="btn sm cyan-fill" onclick="refineCurrent3DModel()">Ок</button>
             </div>
+          </div>
+
+          <div class="card m-pbr-card">
+            <div class="row-between">
+              <b class="section-title">✨ PBR-материалы и текстуры</b>
+              <span class="pill">Офлайн</span>
+            </div>
+            <p class="hint-text">Пресеты применяются ко всей модели (или к выбранной детали). «PBR-текстура» создаёт albedo + normal + roughness карты и сохраняет их в .GLB.</p>
+            <div class="m-pbr-grid" id="pbr-preset-grid">
+              <button class="m-pbr-chip" data-pbr="gold" onclick="MeshyPBR.applyPreset('gold')"><i style="background:#eab308"></i>Золото</button>
+              <button class="m-pbr-chip" data-pbr="chrome" onclick="MeshyPBR.applyPreset('chrome')"><i style="background:linear-gradient(135deg,#f8fafc,#64748b)"></i>Хром</button>
+              <button class="m-pbr-chip" data-pbr="steel" onclick="MeshyPBR.applyPreset('steel')"><i style="background:#94a3b8"></i>Металл</button>
+              <button class="m-pbr-chip" data-pbr="wood" onclick="MeshyPBR.applyPreset('wood')"><i style="background:#92400e"></i>Дерево</button>
+              <button class="m-pbr-chip" data-pbr="carbon" onclick="MeshyPBR.applyPreset('carbon')"><i style="background:#1f2937"></i>Карбон</button>
+              <button class="m-pbr-chip" data-pbr="ceramic" onclick="MeshyPBR.applyPreset('ceramic')"><i style="background:#f1f5f9"></i>Керамика</button>
+              <button class="m-pbr-chip" data-pbr="clay" onclick="MeshyPBR.applyPreset('clay')"><i style="background:#c2704a"></i>Глина</button>
+              <button class="m-pbr-chip" data-pbr="marble" onclick="MeshyPBR.applyPreset('marble')"><i style="background:linear-gradient(135deg,#ffffff,#cbd5e1)"></i>Мрамор</button>
+              <button class="m-pbr-chip" data-pbr="glass" onclick="MeshyPBR.applyPreset('glass')"><i style="background:rgba(125,211,252,.55)"></i>Стекло</button>
+              <button class="m-pbr-chip" data-pbr="neon" onclick="MeshyPBR.applyPreset('neon')"><i style="background:#c8f560"></i>Неон</button>
+              <button class="m-pbr-chip" data-pbr="fabric" onclick="MeshyPBR.applyPreset('fabric')"><i style="background:#7c3aed"></i>Ткань</button>
+              <button class="m-pbr-chip" data-pbr="stone" onclick="MeshyPBR.applyPreset('stone')"><i style="background:#78716c"></i>Камень</button>
+            </div>
+            <div class="grid-2" style="align-items:end;">
+              <div>
+                <label class="label" for="lowpoly-level">Упрощение Low Poly</label>
+                <select id="lowpoly-level" class="select">
+                  <option value="0.7">Лёгкое (70% граней)</option>
+                  <option value="0.45" selected>Среднее (45%)</option>
+                  <option value="0.25">Сильное (25%)</option>
+                </select>
+              </div>
+              <div class="row" style="gap:6px;">
+                <button class="btn sm" style="flex:1;" onclick="MeshyPBR.generateProcedural()">🧪 PBR-текстура</button>
+                <button class="btn sm" style="flex:1;" onclick="MeshyPBR.lowPoly()">🔺 Low Poly</button>
+              </div>
+            </div>
+            <p class="hint-text" id="pbr-status">Текущая модель: —</p>
           </div>
 
           <div class="card">
@@ -743,22 +989,33 @@
         <!-- ВКЛАДКА 4: ИСТОРИЯ И ЗАГРУЗКА СВОИХ 3D -->
         <div id="tab-library" class="hidden" style="display:flex;flex-direction:column;gap:11px;">
           <div class="section-head">
-            <h2 class="section-title">История моделей</h2>
-            <button id="btn-clear-history" class="btn sm rose-soft" onclick="clearSessionHistory()">🗑️ Очистить всё</button>
+            <h2 class="section-title">Ассеты и история</h2>
+            <button id="btn-clear-history" class="btn sm rose-soft" onclick="clearSessionHistory()">🗑️ Очистить</button>
           </div>
 
           <div class="grid-3">
-            <button id="btn-back-prev" class="btn sm" onclick="goBackToPreviousModel()">⬅️ Предыдущая</button>
+            <button id="btn-back-prev" class="btn sm" onclick="goBackToPreviousModel()">⬅️ Назад</button>
             <button class="btn sm" onclick="exportProjectJSON()">💾 .JSON</button>
             <button class="btn sm active" onclick="document.getElementById('import-model-input').click()">📂 Открыть 3D</button>
             <input id="import-model-input" type="file" accept=".json,.glb,.gltf,.stl,.obj" class="hidden" />
           </div>
 
-          <p class="hint-text">
-            История сохраняется в памяти телефона даже после закрытия браузера. Можно открыть любой скачанный файл <b>.GLB / .STL / .OBJ / .JSON</b> с телефона и крутить или перекрашивать его здесь.
-          </p>
-
+          <div class="section-head">
+            <h2 class="section-title">Мои генерации</h2>
+            <span class="hint-text">Сохраняются в памяти устройства</span>
+          </div>
           <div id="library-grid" class="grid-2"></div>
+
+          <div class="section-head" style="margin-top:4px;">
+            <h2 class="section-title">Офлайн-набор 3D-моделей</h2>
+            <span class="pill green">CC0 / CC-BY</span>
+          </div>
+          <p class="hint-text">Готовые PBR-модели лежат в приложении — открываются без интернета и VPN. Нажмите на карточку, чтобы загрузить на сцену.</p>
+          <div id="assets-local-grid" class="grid-2"></div>
+
+          <p class="hint-text">
+            Также можно открыть любой скачанный файл <b>.GLB / .STL / .OBJ / .JSON</b> с телефона и крутить, красить или печатать его здесь.
+          </p>
         </div>
       </div>
     </aside>
@@ -891,14 +1148,16 @@
         <button class="icon-btn" onclick="toggleExportModal(false)">✕</button>
       </div>
       <div class="grid-2">
-        <button class="btn active" onclick="toggleExportModal(false);exportGLB()">💎 .GLB (с цветом)</button>
-        <button class="btn" onclick="toggleExportModal(false);exportSTL()">🖨️ .STL (3D-печать)</button>
-        <button class="btn" onclick="toggleExportModal(false);exportOBJ()">📐 .OBJ (Сетка)</button>
+        <button class="btn active" onclick="toggleExportModal(false);exportGLB()">💎 .GLB (PBR)</button>
+        <button class="btn" onclick="toggleExportModal(false);exportSTL()">🖨️ .STL (печать)</button>
+        <button class="btn" onclick="toggleExportModal(false);MeshyPrint.export3MF()">📦 .3MF (слайсер)</button>
+        <button class="btn" onclick="toggleExportModal(false);exportOBJ()">📐 .OBJ (сетка)</button>
         <button class="btn" onclick="toggleExportModal(false);exportPNGSnapshot()">🖼️ Снимок .PNG</button>
         <button id="btn-record" class="btn rose-soft" onclick="toggleExportModal(false);record3DVideo()">
           <span id="record-dot">●</span> <span id="record-label">Видео 360°</span>
         </button>
         <button class="btn" onclick="toggleExportModal(false);exportProjectJSON()">💾 Проект .JSON</button>
+        <button class="btn" onclick="toggleExportModal(false);MeshyApp.openTool('print')">🔍 Проверка печати</button>
       </div>
     </div>
   </div>
@@ -1006,7 +1265,7 @@
     let EXTERNAL_MODELS_DB = [];
 
     const APP_STATE = {
-      activeTab: 'photo',
+      activeTab: 'agent',
       photos: [],
       scanMode: 'lathe',
       hollowLathe: true,
@@ -1235,20 +1494,29 @@
 
     function setStudioTab(tab) {
       APP_STATE.activeTab = tab;
-      ['photo', 'text', 'editor', 'library'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      document.querySelectorAll('.panel-body > [id^="tab-"]').forEach(el => {
+        el.classList.toggle('hidden', el.id !== `tab-${tab}`);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      if (window.MeshyApp && typeof window.MeshyApp.onTabChange === 'function') {
+        try { window.MeshyApp.onTabChange(tab); } catch (e) {}
+      }
     }
 
     function setMobileTab(tab) {
       APP_STATE.mobileTab = tab;
       const leftPanel = document.getElementById('left-panel');
       const vp = document.getElementById('viewport-panel');
-      document.getElementById('mobile-tab-studio').classList.toggle('active', tab === 'studio');
-      document.getElementById('mobile-tab-viewport').classList.toggle('active', tab === 'viewport');
+      const bStudio = document.getElementById('mobile-tab-studio');
+      const bVp = document.getElementById('mobile-tab-viewport');
+      const bAssets = document.getElementById('mobile-tab-assets');
+      const showPanel = tab === 'studio' || tab === 'assets';
+      if (bStudio) bStudio.classList.toggle('active', tab === 'studio');
+      if (bVp) bVp.classList.toggle('active', tab === 'viewport');
+      if (bAssets) bAssets.classList.toggle('active', tab === 'assets');
+      if (tab === 'assets') setStudioTab('library');
       if (window.innerWidth < 960) {
-        leftPanel.classList.toggle('hidden', tab !== 'studio');
+        leftPanel.classList.toggle('hidden', !showPanel);
         vp.classList.toggle('mobile-show', tab === 'viewport');
         if (tab === 'viewport') setTimeout(resizeRenderer, 40);
       }
@@ -4781,11 +5049,11 @@
       const halfCyl = (h - 2 * r) / 2, pts = [];
       for (let i = 0; i <= 10; i++) {
         const a = -Math.PI / 2 + (i / 10) * (Math.PI / 2);
-        pts.push(new THREE.Vector2(Math.max(0.0001, Math.cos(a) * r), Math.sin(a) * r - halfCyl));
+        pts.push(new THREE.Vector2(Math.max(0, Math.cos(a) * r), Math.sin(a) * r - halfCyl));
       }
       for (let i = 0; i <= 10; i++) {
         const a = (i / 10) * (Math.PI / 2);
-        pts.push(new THREE.Vector2(Math.max(0.0001, Math.cos(a) * r), Math.sin(a) * r + halfCyl));
+        pts.push(new THREE.Vector2(Math.max(0, Math.cos(a) * r), Math.sin(a) * r + halfCyl));
       }
       const geo = new THREE.LatheGeometry(pts, 28);
       geo.computeVertexNormals();
@@ -5088,6 +5356,9 @@
       applyRenderMode(APP_STATE.renderMode);
       spawnProgress = skipSpawnAnim ? 1 : 0;
       updateHUDAndInspector(blueprint, Math.round(totalTriangles), isDemo);
+      if (window.MeshyApp && typeof window.MeshyApp.onModelBuilt === 'function') {
+        try { window.MeshyApp.onModelBuilt(blueprint); } catch (e) {}
+      }
     }
 
     function updateHUDAndInspector(blueprint, totalTris, isDemo) {
@@ -5790,6 +6061,9 @@
           }
         });
       }
+      if (window.MeshyApp && typeof window.MeshyApp.onFrame === 'function') {
+        try { window.MeshyApp.onFrame(elapsed, delta); } catch (e) {}
+      }
       renderer.render(scene, camera);
     }
 
@@ -5867,6 +6141,7 @@
     async function exportGLB() {
       if (!modelGroup || !partEntries.length) return;
       try {
+        if (window.MeshyPBR && typeof window.MeshyPBR.ensureUVs === 'function') window.MeshyPBR.ensureUVs();
         modelGroup.updateMatrixWorld(true);
         const gltf = {
           asset: { version: "2.0", generator: "3D Balovstvo (PBR + textures)" },
@@ -5967,7 +6242,14 @@
             posArr[i * 3] = v.x; posArr[i * 3 + 1] = v.y; posArr[i * 3 + 2] = v.z;
             if (v.x < minX) minX = v.x; if (v.y < minY) minY = v.y; if (v.z < minZ) minZ = v.z;
             if (v.x > maxX) maxX = v.x; if (v.y > maxY) maxY = v.y; if (v.z > maxZ) maxZ = v.z;
-            if (normAttr) { n.fromBufferAttribute(normAttr, i).applyMatrix3(nm).normalize(); normArr[i * 3] = n.x; normArr[i * 3 + 1] = n.y; normArr[i * 3 + 2] = n.z; }
+            if (normAttr) {
+              n.fromBufferAttribute(normAttr, i);
+              if (!isFinite(n.x) || !isFinite(n.y) || !isFinite(n.z)) n.set(0, 1, 0);
+              n.applyMatrix3(nm);
+              const nLen = n.length();
+              if (!isFinite(nLen) || nLen < 1e-6) n.set(0, 1, 0); else n.divideScalar(nLen);
+              normArr[i * 3] = n.x; normArr[i * 3 + 1] = n.y; normArr[i * 3 + 2] = n.z;
+            }
             else { normArr[i * 3] = 0; normArr[i * 3 + 1] = 1; normArr[i * 3 + 2] = 0; }
           }
           const posAcc = gltf.accessors.length;
@@ -5975,10 +6257,26 @@
           const normAcc = gltf.accessors.length;
           gltf.accessors.push({ bufferView: appendChunk(normArr, 34962), componentType: 5126, count, type: "VEC3" });
           let uvAcc;
-          const uvAttr = entry.originalUV || geo.attributes.uv;
-          const uvArr = (uvAttr && uvAttr.count === count) ? new Float32Array(count * 2) : null;
+          const origUv = (entry.originalUV && entry.originalUV.count === count) ? entry.originalUV : null;
+          const curUv = (geo.attributes.uv && geo.attributes.uv.count === count) ? geo.attributes.uv : null;
+          let uvAttr = origUv || curUv;
+          const origMatForUV = entry.originalMaterial;
+          const matNeedsUV = !!(origMatForUV && (origMatForUV.map || origMatForUV.normalMap || origMatForUV.roughnessMap));
+          const uvArr = (uvAttr || matNeedsUV || curUv) ? new Float32Array(count * 2) : null;
           if (uvArr) {
-            for (let i = 0; i < count; i++) { uvArr[i * 2] = uvAttr.getX(i); uvArr[i * 2 + 1] = uvAttr.getY(i); }
+            if (uvAttr) {
+              for (let i = 0; i < count; i++) { uvArr[i * 2] = uvAttr.getX(i); uvArr[i * 2 + 1] = uvAttr.getY(i); }
+            } else {
+              // страховочная box-проекция UV (если геометрия без развёртки, а материал с текстурами)
+              const bw = Math.max(maxX - minX, 1e-5), bh = Math.max(maxY - minY, 1e-5), bd = Math.max(maxZ - minZ, 1e-5);
+              for (let i = 0; i < count; i++) {
+                const px = (posArr[i * 3] - minX) / bw, py = (posArr[i * 3 + 1] - minY) / bh, pz = (posArr[i * 3 + 2] - minZ) / bd;
+                const ax = Math.abs(normArr[i * 3]), ay = Math.abs(normArr[i * 3 + 1]), az = Math.abs(normArr[i * 3 + 2]);
+                if (ax >= ay && ax >= az) { uvArr[i * 2] = pz; uvArr[i * 2 + 1] = py; }
+                else if (ay >= ax && ay >= az) { uvArr[i * 2] = px; uvArr[i * 2 + 1] = pz; }
+                else { uvArr[i * 2] = px; uvArr[i * 2 + 1] = py; }
+              }
+            }
             uvAcc = gltf.accessors.length;
             gltf.accessors.push({ bufferView: appendChunk(uvArr, 34962), componentType: 5126, count, type: "VEC2" });
           }
@@ -6466,6 +6764,19 @@
       document.getElementById('refine-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') refineCurrent3DModel(); });
     }
 
+    // Мост для внешнего модуля Meshy-функций (meshy_ai.js): доступ к внутренним переменным сцены
+    window.MESHY_BRIDGE = {
+      get scene() { return scene; },
+      get camera() { return camera; },
+      get renderer() { return renderer; },
+      get modelGroup() { return modelGroup; },
+      get partEntries() { return partEntries; },
+      get floorGrid() { return floorGrid; },
+      get pedestalGroup() { return pedestalGroup; },
+      get studioLights() { return studioLights; },
+      get shadowPlane() { return shadowPlane; }
+    };
+
     window.onload = function () {
       initPWAOffline();
       loadExternalModelsDB();
@@ -6476,12 +6787,22 @@
       setScanMode('lathe');
       initThreeJS();
       animate();
+      if (window.MeshyApp && typeof window.MeshyApp.init === 'function') {
+        try { window.MeshyApp.init(); } catch (e) { console.error('MeshyApp init error', e); }
+      }
     };
   </script>
   <script src="./ambient_audio.js"></script>
 <script src="./search_hub.js"></script>
 <script src="./sketch_3d.js"></script>
 <script src="./studio_upgrade.js"></script>
+<script src="./meshy_core.js"></script>
+<script src="./meshy_pbr.js"></script>
+<script src="./meshy_anim.js"></script>
+<script src="./meshy_print.js"></script>
+<script src="./meshy_export.js"></script>
+<script src="./meshy_agent.js"></script>
+<script src="./meshy_ai.js"></script>
 
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'balovstvo-3d-v7';
+const CACHE_NAME = 'balovstvo-3d-v8';
 const CORE_FILES = [
   './',
   './index.html',
@@ -13,6 +13,14 @@ const CORE_FILES = [
   './search_hub.js',
   './sketch_3d.js',
   './studio_upgrade.js',
+  './meshy.css',
+  './meshy_core.js',
+  './meshy_pbr.js',
+  './meshy_anim.js',
+  './meshy_print.js',
+  './meshy_export.js',
+  './meshy_agent.js',
+  './meshy_ai.js',
   './models/thumbs/cesium-man.jpg',
   './models/thumbs/chronograph-watch.jpg',
   './models/thumbs/fox.jpg',
